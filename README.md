@@ -30,6 +30,19 @@ Outputs: `outputs/*.mp4` and `results.json` (every knob + every measurement, for
 3. *(Optional)* Add-ons → Secrets → `HF_TOKEN` — not required, the LTX-Video repo is public.
 4. Run All.
 
+## First run — 2026-09-06, Kaggle T4 (Tesla T4, 15 GB)
+
+Ran top-to-bottom, ~8.5 min wall (weights load dominated at ~4.5 min on anonymous HF).
+Environment: `torch 2.10.0+cu128`, `diffusers 0.40.0`, `transformers 5.16.1`, `opencv 5.0.0`.
+
+Three confounds were found in that first run and fixed in the notebook:
+
+| Issue | First run | Fix |
+|---|---|---|
+| **Model identity not verified.** The distilled single-file checkpoint has no text encoder, so the load fell through to `from_pretrained("Lightricks/LTX-Video")` — not guaranteed to be the 2B distilled. | silent fallback | §2b now loads T5 separately and passes it to `from_single_file`; prints + logs the transformer param count and `identity_ok`. |
+| **Exp 1 timing confound.** First `pipe()` call pays a ~25 s one-time warmup, so the first prompt (long) always looked ~2× slower (49 s vs 22 s). | long 49 s / med 22 s / short 22 s | added an untimed warmup + `cuda.synchronize()` around each timed call. |
+| **Exp 2 resolution confound.** 3 s clip ran at 512×320, 8 s clip at 384×256 — optical-flow magnitude is resolution-dependent, so the 14.7× "jitter ratio" was inflated. | 512×320 vs 384×256 | both durations now render at the same resolution; the flow metric is also made resolution-invariant (downsample to fixed size, normalize by frame diagonal) so an OOM-shrunk long clip stays comparable. |
+
 ## Research direction
 
 Improving **long-clip temporal consistency** and understanding **how much prompt detail is
