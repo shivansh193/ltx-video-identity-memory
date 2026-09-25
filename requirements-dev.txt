@@ -2,7 +2,14 @@
 # Lets you run `pytest tests/` and the scripts/ tools on your own machine, no GPU needed.
 -r requirements.txt
 pytest>=8.0
-huggingface_hub>=0.24.0
+huggingface_hub>=1.23.0,<2.0
 requests>=2.28
 torch>=2.0
 torchvision>=0.15
+
+# Only needed for scripts/verify_checkpoint_mapping.py (deep key/shape verification
+# against the real diffusers single-file loader -- everything else in this file runs
+# without them). Builds models on the `meta` device, so no real weights are downloaded
+# or materialized; still needs the actual diffusers/accelerate packages installed.
+diffusers>=0.40.0
+accelerate>=1.0

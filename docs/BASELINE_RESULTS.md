@@ -90,6 +90,17 @@ We asked to run the **identical harness on the full-scale LTX-Video model (≈13
 
 An fp8 checkpoint variant (14.6 GB download, mixed precision — 480/1444 tensors natively `F8_E4M3`, the rest `BF16`) also exists. We initially flagged it as an unverified fallback for a smaller GPU; on inspection that's wrong on both counts. **Loading:** verified — diffusers 0.40.0's `load_model_dict_into_meta` upcasts every floating-point tensor (fp8 included) to our target dtype during loading since we don't configure a quantizer, and we confirmed `float8_e4m3fn → float16` casting works at the plain-PyTorch level locally. **VRAM:** it does *not* help — once loaded as fp16 it's the same ~26.6 GB resident as the full checkpoint, so it still needs the A100. It only saves download bandwidth/time (roughly half). Genuine VRAM savings would need `torch_dtype=torch.float8_e4m3fn` end-to-end plus a GPU with native FP8 tensor cores (Ada/Hopper, compute capability ≥ 8.9) — an A100 is Ampere (8.0) and doesn't qualify, so this isn't a lever for the assigned hardware.
 
+**VAE and transformer key-mapping — verified for both sizes, with a caught-and-fixed mistake along the way.** `from_single_file(url, torch_dtype=DTYPE)` (no `config=`) resolves its component configs via diffusers' own checkpoint-shape heuristics, not from the checkpoint's own embedded metadata — pick the wrong reference config and the model quietly gets the wrong shapes. We traced that heuristic (`infer_diffusers_model_type`'s LTX branch) by hand and confirmed our 2B checkpoint resolves to `Lightricks/LTX-Video-0.9.5`'s configs and the 13B one to `Lightricks/LTX-Video-0.9.7-dev`'s — our first pass guessed the *generic* `diffusers/LTX-Video-0.9.0` fallback for the 2B checkpoint instead, which is wrong (it doesn't match the checkpoint's own `vae.encoder.conv_out.conv.weight.shape[1] == 2048` marker) and would have produced 68 missing / 104 extra / 63 shape-mismatched VAE parameters had it actually been used. `scripts/verify_checkpoint_mapping.py` now runs the *real* diffusers rename+shape logic against the *real* checkpoint header and the *real* resolved reference config, entirely on the `meta` device (no weights downloaded or materialized), for **both** the VAE and the transformer, on **all three** checkpoints (2B, 13B-dev, 13B-fp8):
+
+```
+[vae        ] expected=226  produced=226  missing=0  extra=0  shape_mismatches=0  -> OK
+[transformer] expected=715  produced=715  missing=0  extra=0  shape_mismatches=0  -> OK   (2B)
+[vae        ] expected=226  produced=226  missing=0  extra=0  shape_mismatches=0  -> OK
+[transformer] expected=1215 produced=1215 missing=0  extra=0  shape_mismatches=0  -> OK   (13B, both variants)
+```
+
+Every parameter the target model expects is produced with a matching shape, for both sizes. Bonus finding: the VAE itself is **byte-identical** (same 229 keys, same shapes, same BF16 dtype) across all three checkpoints — Lightricks reuses one frozen VAE across model sizes, so it's not a variable Experiment 3's head-to-head comparison needs to worry about at all.
+
 ## 6. Improvement pitches — now built as Experiments 3 & 4, not just proposals
 
 Between the ask and the GPU arriving, both improvement ideas were turned into actual notebook

@@ -14,10 +14,11 @@ whichever GPU is targeted (Kaggle T4 for the 2B model, an A100 40GB+ for the 13B
 | [`ltx_baseline/eval_features.py`](ltx_baseline/eval_features.py) | The feature-space (appearance-drift) consistency metric -- catches identity/appearance changes that pixel-flow alone can miss. Also tested. |
 | [`ltx_baseline/prompt_expansion.py`](ltx_baseline/prompt_expansion.py) | Deterministic, template-based short→long prompt expansion -- the prompt-efficiency improvement pitch, as running code. Also tested. |
 | [`tests/`](tests/) | 20 no-GPU unit tests across the three modules above, including synthetic motion/appearance sequences that calibrate each metric. Runs in ~15s on a laptop. |
-| [`scripts/verify_hf_repo.py`](scripts/verify_hf_repo.py) | No-GPU pre-flight check for a checkpoint's HF repo layout (file exists, size, text-encoder subfolders) -- run this **before** starting a paid GPU session on a new checkpoint. |
+| [`scripts/verify_hf_repo.py`](scripts/verify_hf_repo.py) | No-GPU pre-flight check for a checkpoint's HF repo layout, file size, and real dtype composition (via a safetensors-header range request) -- run this **before** starting a paid GPU session on a new checkpoint. |
+| [`scripts/verify_checkpoint_mapping.py`](scripts/verify_checkpoint_mapping.py) | Deeper no-GPU check: runs diffusers' real key-renaming + shape logic (on the `meta` device) to confirm a checkpoint's VAE and transformer weights map onto the target model with no missing/extra/mismatched parameters. |
 | [`scripts/compare_runs.py`](scripts/compare_runs.py) | Builds the cross-run comparison table from everything in `results/`. |
 | [`results/`](results/) | Archived `results.json` from each real run (see `results/README.md`). |
-| `requirements.txt` | Kaggle dependency floor (the notebook installs these itself too). `requirements-dev.txt` adds `pytest`/`torch`/`torchvision` for local work. |
+| `requirements.txt` | Kaggle dependency floor (the notebook installs these itself too). `requirements-dev.txt` adds `pytest`/`torch`/`torchvision`/`diffusers`/`accelerate` for local work. |
 | [`docs/BASELINE_RESULTS.md`](docs/BASELINE_RESULTS.md) | The write-up: what we found, and the GPU ask for the 13B model. |
 
 ## The four experiments
@@ -85,6 +86,18 @@ python scripts/compare_runs.py --out results/comparison.md
   only saves download bytes/time, not VRAM -- once loaded as fp16 it's still ~26.6 GB resident,
   same as the full checkpoint, so it does **not** make the model fit a smaller GPU on its own.
 
+`scripts/verify_checkpoint_mapping.py` goes a level deeper: it runs diffusers' *actual*
+key-renaming + shape logic against the *actual* checkpoint header (all on the `meta` device --
+zero weights downloaded or materialized) for both the VAE and the transformer, on all three
+checkpoints. All twelve checks (2 components x 3 checkpoints x {missing, extra, shape mismatch})
+come back clean -- every parameter the target model expects gets a correctly-shaped tensor. This
+caught a real mistake in the process: `from_single_file` resolves its reference config from a
+checkpoint-shape heuristic, not the checkpoint's own embedded metadata, and our first guess at
+which reference repo the 2B checkpoint resolves to was wrong (would have produced 68 missing /
+104 extra / 63 mismatched VAE params had it been used) -- the script traces the real heuristic
+instead of guessing. Also: the VAE is **byte-identical** (same 229 keys/shapes/dtype) across all
+three checkpoints, so it's not a variable between the 2B and 13B runs at all.
+
 And the notebook itself is ready to point at it:
 
 - `MODEL_CONFIGS["13b_dev"]` is already defined; switching is `ACTIVE_MODEL = "13b_dev"`, one line.
@@ -95,10 +108,12 @@ And the notebook itself is ready to point at it:
   pure-Python pieces (`ltx_baseline/prompt_expansion.py`, the metric in
   `ltx_baseline/eval_features.py`) are unit-tested now, offline.
 
-What's *not* yet verified without a GPU: that `from_single_file` actually succeeds on the 13B
-file (only the repo layout was checked), real VRAM headroom once T5 + VAE decode + the ResNet18
-feature model are all resident alongside a 26.6GB transformer, and whether `enable_model_cpu_offload`
-is enough or the 13B run needs `enable_sequential_cpu_offload` instead. First move on the GPU:
+What's *not* yet verified without a GPU: the config/shape checks above prove the model gets
+*built* correctly and *every parameter gets populated* -- they can't prove the weights are
+numerically sane (that needs an actual forward pass) or measure real VRAM headroom once T5 + VAE
+decode + the ResNet18 feature model are all resident alongside a 26.6GB transformer, and whether
+`enable_model_cpu_offload` is enough or the 13B run needs `enable_sequential_cpu_offload` instead.
+First move on the GPU:
 run cells through section 2 only (`ACTIVE_MODEL = "13b_dev"`) and check `identity_ok` /
 `transformer_params_billion` before running the full sweep -- see "Next obvious step" in the
 project history for why.
