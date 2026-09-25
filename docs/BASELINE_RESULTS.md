@@ -13,6 +13,38 @@ Experiments 3 and 4 in the notebook, written and unit-tested.
 
 ---
 
+## Update sent to advisor — 2026-09-26
+
+- Built a self-contained Kaggle notebook that runs LTX-Video (2B distilled) end-to-end on a
+  single T4 GPU with no manual steps, covering four experiments: a prompt-length sweep, a
+  temporal-consistency stress test, a distilled-vs-full model comparison, and a prompt-expansion
+  test.
+- Ran it twice on real hardware. The first run surfaced three measurement issues (an unverified
+  model load, a timing artifact, a resolution mismatch between two clips being compared); all
+  three are fixed, and the second run is our locked, trustworthy baseline.
+- Key finding from the baseline: prompt length has almost no effect on generation time (~5%,
+  within noise). The open question — whether more detail actually improves output *quality* — is
+  what the prompt-expansion experiment is built to test.
+- Added a second, independent way to measure temporal consistency (based on appearance/identity
+  drift between frames, not just pixel motion), since motion-based metrics alone can miss a
+  subject quietly changing shape while it moves.
+- Pre-built and unit-tested (20 automated tests, no GPU required) the two next-step ideas from
+  our proposal — the distilled-vs-full comparison and the prompt-expansion front-end — so they're
+  ready to execute, not just planned.
+- Spent the time before Monday de-risking the model load itself, without using any GPU time:
+  verified against the real model files and the actual loading library's source code (not just
+  by running it) that every piece — the main model, the video decoder, the text encoder, and the
+  sampling scheduler — loads correctly for the larger model. This process caught and corrected
+  one mistake in our own assumptions before it could cost GPU time.
+- Also checked a compressed ("fp8") version of the larger model as a fallback in case the
+  assigned GPU is smaller than expected; confirmed it loads correctly, and corrected an earlier
+  assumption of ours — it saves download time, not memory.
+
+This has already been tested on the distilled model, and we'll be starting with the 13B model
+with these updates on Monday.
+
+---
+
 ## 1. Objective
 
 Two research questions, one harness:
