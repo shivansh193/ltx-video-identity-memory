@@ -98,6 +98,17 @@ which reference repo the 2B checkpoint resolves to was wrong (would have produce
 instead of guessing. Also: the VAE is **byte-identical** (same 229 keys/shapes/dtype) across all
 three checkpoints, so it's not a variable between the 2B and 13B runs at all.
 
+`scripts/verify_hf_repo.py` also checks the **text encoder** (T5), which loads a different way --
+`from_pretrained(repo, subfolder="text_encoder")` against a *fixed* config, not a size-inferred
+one, so there's no "wrong reference" risk there and this exact call is identical for every
+`ACTIVE_MODEL`. Confirmed class match against the repo's `model_index.json`
+(`T5EncoderModel`/`T5Tokenizer`, matching our loader). One thing this surfaced that we hadn't
+accounted for: **T5 is stored as float32, 17.74 GB, landing at ~8.87 GB resident once cast to
+fp16** -- bigger than the entire 2B checkpoint (5.91 GB), so on the 2B run T5 is actually the
+*larger* of the two major components, not the transformer. fp16 is a known NaN risk for T5
+specifically; confirmed the installed `transformers` has an explicit clamp guard for it built into
+`modeling_t5.py`, which is presumably why run 2 never hit it.
+
 And the notebook itself is ready to point at it:
 
 - `MODEL_CONFIGS["13b_dev"]` is already defined; switching is `ACTIVE_MODEL = "13b_dev"`, one line.

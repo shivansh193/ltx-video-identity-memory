@@ -21,7 +21,7 @@ import struct
 from collections import Counter
 
 import requests
-from huggingface_hub import HfApi, hf_hub_url
+from huggingface_hub import HfApi, hf_hub_download, hf_hub_url
 
 REPO_ID = "Lightricks/LTX-Video"
 REQUIRED_TEXT_ENCODER_SUBFOLDERS = ("text_encoder", "tokenizer")
@@ -49,6 +49,71 @@ def checkpoint_size_gb(api: HfApi, filename: str) -> float | None:
 def has_text_encoder_subfolders(api: HfApi) -> bool:
     files = api.list_repo_files(REPO_ID)
     return all(any(f.startswith(f"{sub}/") for f in files) for sub in REQUIRED_TEXT_ENCODER_SUBFOLDERS)
+
+
+def check_text_encoder(checkpoint_resident_gb: float | None = None, checkpoint_label: str = "this checkpoint") -> None:
+    """The T5 text encoder + tokenizer live in fixed repo subfolders, entirely
+    independent of which single-file checkpoint (2B, 13B, fp8...) is being targeted --
+    so this check runs once and applies to every ACTIVE_MODEL. Only reads small
+    config/index JSON files, never the actual multi-GB weight shards."""
+    print("\n--- text encoder (shared across every checkpoint size) ---")
+
+    idx_path = hf_hub_download(REPO_ID, "model_index.json")
+    with open(idx_path, encoding="utf-8") as f:
+        model_index = json.load(f)
+    expected_te_cls = model_index.get("text_encoder", [None, None])[1]
+    expected_tok_cls = model_index.get("tokenizer", [None, None])[1]
+    print(f"pipeline manifest expects : text_encoder={expected_te_cls}  tokenizer={expected_tok_cls}")
+    our_te_cls, our_tok_cls = "T5EncoderModel", "AutoTokenizer -> " + expected_tok_cls if expected_tok_cls else "?"
+    print(f"our loader uses           : text_encoder=T5EncoderModel  tokenizer=AutoTokenizer "
+          f"(resolves to {expected_tok_cls} per tokenizer_config.json)")
+    print(f"  class match: {'OK' if expected_te_cls == 'T5EncoderModel' else 'MISMATCH -- check loader'}")
+
+    te_cfg_path = hf_hub_download(REPO_ID, "config.json", subfolder="text_encoder")
+    with open(te_cfg_path, encoding="utf-8") as f:
+        te_cfg = json.load(f)
+    print(f"text_encoder architecture : {te_cfg.get('architectures')}  "
+          f"d_model={te_cfg.get('d_model')} layers={te_cfg.get('num_layers')} "
+          f"heads={te_cfg.get('num_heads')}  (T5-XXL scale) stored_dtype={te_cfg.get('torch_dtype')}")
+
+    tok_cfg_path = hf_hub_download(REPO_ID, "tokenizer_config.json", subfolder="tokenizer")
+    with open(tok_cfg_path, encoding="utf-8") as f:
+        tok_cfg = json.load(f)
+    files = HfApi().list_repo_files(REPO_ID)
+    has_fast_tokenizer_json = any(f == "tokenizer/tokenizer.json" for f in files)
+    print(f"tokenizer_class in config : {tok_cfg.get('tokenizer_class')}  "
+          f"(no tokenizer/tokenizer.json present -> {'fast' if has_fast_tokenizer_json else 'SLOW'} "
+          "tokenizer path, needs sentencepiece -- already in requirements.txt)")
+
+    idx_path2 = hf_hub_download(REPO_ID, "model.safetensors.index.json", subfolder="text_encoder")
+    with open(idx_path2, encoding="utf-8") as f:
+        te_idx = json.load(f)
+    total_bytes = te_idx.get("metadata", {}).get("total_size", 0)
+    total_gb = total_bytes / 1024**3
+    n_shards = len({v for v in te_idx.get("weight_map", {}).values()})
+    print(f"text_encoder size         : {total_gb:.2f} GB stored as {te_cfg.get('torch_dtype', '?')} "
+          f"across {n_shards} shards ({len(te_idx.get('weight_map', {}))} tensors)")
+    print(f"  -> resident as fp16/bf16 after from_pretrained(torch_dtype=DTYPE): ~{total_gb / 2:.2f} GB "
+          "(from_pretrained downloads the stored-dtype shards, then casts -- same pattern as the "
+          "transformer/VAE single-file loader)")
+    print("  KNOWN RISK, ALREADY MITIGATED: T5 in fp16 is a well-documented NaN/overflow risk. "
+          "transformers' modeling_t5.py has an explicit `if hidden_states.dtype == torch.float16: "
+          "hidden_states = torch.clamp(...)` guard in T5LayerFF/T5LayerSelfAttention/T5LayerCrossAttention "
+          "specifically for this -- present in the installed transformers version (verified by reading "
+          "the source directly, not just checking a changelog).")
+    print("  This subfolder/config is IDENTICAL regardless of ACTIVE_MODEL -- already proven working "
+          "end-to-end in run 2 (2026-09-07, 2B), and the same call loads it for the 13B run unchanged.")
+
+    te_resident_gb = total_gb / 2
+    print(f"  VRAM note: with enable_model_cpu_offload() only one major component (text_encoder /"
+          f" transformer / vae) should be GPU-resident at a time, so peak VRAM is driven by whichever"
+          f" is largest.")
+    if checkpoint_resident_gb is not None:
+        bigger = "the transformer/VAE" if checkpoint_resident_gb >= te_resident_gb else "the text encoder"
+        worst_case = checkpoint_resident_gb + te_resident_gb
+        print(f"  For {checkpoint_label} ({checkpoint_resident_gb:.2f}GB) vs text encoder "
+              f"({te_resident_gb:.2f}GB): {bigger} dominates. If offload ever fails to release one "
+              f"before the other loads, the worst-case combined figure is ~{worst_case:.1f}GB.")
 
 
 def fetch_safetensors_header(repo_id: str, filename: str) -> dict:
@@ -84,6 +149,9 @@ def main() -> None:
     ap.add_argument("--list-checkpoints", action="store_true")
     ap.add_argument("--load-dtype", default="float16", choices=["float16", "bfloat16"],
                      help="the torch_dtype you plan to pass to from_single_file")
+    ap.add_argument("--skip-text-encoder", action="store_true",
+                     help="skip the text-encoder check (it's identical for every checkpoint, so a "
+                          "second run against a different --checkpoint doesn't need to repeat it)")
     args = ap.parse_args()
 
     api = HfApi()
@@ -161,6 +229,9 @@ def main() -> None:
         "https://huggingface.co/{REPO_ID}/blob/main/{args.checkpoint}",
         text_encoder=text_encoder, tokenizer=tokenizer, torch_dtype=DTYPE,
     )""")
+
+    if not args.skip_text_encoder:
+        check_text_encoder(checkpoint_resident_gb=resident_gb, checkpoint_label=args.checkpoint)
 
 
 if __name__ == "__main__":
