@@ -51,6 +51,37 @@ def exp2_rows(run: dict) -> list[dict]:
             "flow_mean": rec.get("flow_mag_mean"),
             "flow_var": rec.get("consistency_score_flow_var"),
             "flow_cv": rec.get("consistency_score_flow_cv"),
+            "feat_sim_mean": rec.get("feat_sim_mean"),
+        })
+    return rows
+
+
+def exp3_rows(run: dict) -> list[dict]:
+    label = run["_file"]
+    rows = []
+    for rec in run.get("experiment_3_distilled_vs_full", []):
+        rows.append({
+            "run": label,
+            "model": rec.get("model_key"),
+            "params_b": rec.get("transformer_params_billion"),
+            "identity_ok": rec.get("identity_ok"),
+            "gen_time_s": rec.get("generation_time_sec"),
+            "flow_mean": rec.get("flow_mag_mean"),
+            "flow_cv": rec.get("flow_cv"),
+            "feat_sim_mean": rec.get("feat_sim_mean"),
+        })
+    return rows
+
+
+def exp4_rows(run: dict) -> list[dict]:
+    label = run["_file"]
+    rows = []
+    for rec in run.get("experiment_4_prompt_expansion", []):
+        rows.append({
+            "run": label,
+            "variant": rec.get("variant"),
+            "words": rec.get("prompt_word_count"),
+            "gen_time_s": rec.get("generation_time_sec"),
         })
     return rows
 
@@ -82,13 +113,24 @@ def main() -> None:
 
     e1 = [row for run in runs for row in exp1_rows(run)]
     e2 = [row for run in runs for row in exp2_rows(run)]
+    e3 = [row for run in runs for row in exp3_rows(run)]
+    e4 = [row for run in runs for row in exp4_rows(run)]
 
     print("== Experiment 1: prompt length vs generation time ==")
     print(_fmt_table(e1, ["run", "prompt", "words", "gen_time_s"]))
 
     print("== Experiment 2: duration vs motion / consistency ==")
     print(_fmt_table(e2, ["run", "clip", "resolution", "frames", "gen_time_s",
-                           "flow_mean", "flow_var", "flow_cv"]))
+                           "flow_mean", "flow_var", "flow_cv", "feat_sim_mean"]))
+
+    if e3:
+        print("== Experiment 3: distilled vs full head-to-head ==")
+        print(_fmt_table(e3, ["run", "model", "params_b", "identity_ok", "gen_time_s",
+                               "flow_mean", "flow_cv", "feat_sim_mean"]))
+
+    if e4:
+        print("== Experiment 4: prompt expansion ==")
+        print(_fmt_table(e4, ["run", "variant", "words", "gen_time_s"]))
 
     # model-identity summary, when present (2B run2 onward)
     print("== Model identity (where recorded) ==")
@@ -110,8 +152,17 @@ def main() -> None:
             f.write(_fmt_table(e1, ["run", "prompt", "words", "gen_time_s"]))
             f.write("```\n\n## Experiment 2 -- duration vs motion / consistency\n\n```\n")
             f.write(_fmt_table(e2, ["run", "clip", "resolution", "frames", "gen_time_s",
-                                     "flow_mean", "flow_var", "flow_cv"]))
+                                     "flow_mean", "flow_var", "flow_cv", "feat_sim_mean"]))
             f.write("```\n")
+            if e3:
+                f.write("\n## Experiment 3 -- distilled vs full head-to-head\n\n```\n")
+                f.write(_fmt_table(e3, ["run", "model", "params_b", "identity_ok", "gen_time_s",
+                                         "flow_mean", "flow_cv", "feat_sim_mean"]))
+                f.write("```\n")
+            if e4:
+                f.write("\n## Experiment 4 -- prompt expansion\n\n```\n")
+                f.write(_fmt_table(e4, ["run", "variant", "words", "gen_time_s"]))
+                f.write("```\n")
         print(f"\nwrote {args.out}")
 
 

@@ -1,10 +1,15 @@
 # LTX-Video Baselines — Research Status
 
 **Project:** Temporal consistency & prompt efficiency in LTX-Video
-**Model under test:** `ltxv-2b-0.9.8-distilled` (LTX-1, 2B-parameter distilled, image-to-video)
-**Hardware:** Kaggle T4 GPU (Tesla T4, 16 GB VRAM)
-**Runs:** 2026-09-06 (run 1), 2026-09-07 (run 2 — locked baseline)
+**Model under test:** `ltxv-2b-0.9.8-distilled` (LTX-1, 2B-parameter distilled, image-to-video); `ltxv-13b-0.9.8-dev` next
+**Hardware:** Kaggle T4 GPU (Tesla T4, 16 GB VRAM) so far; A100 40GB+ assigned for the 13B run
+**Runs:** 2026-09-06 (run 1), 2026-09-07 (run 2 — locked baseline); 13B run pending
 **Collaborators:** Shivansh Kalra, Manya Bisht
+
+**Status (2026-09-25):** GPU access for the 13B model has been granted. Section 5 below is the
+original ask; sections 6–7 are what's been built *since*, without needing a GPU, so the next
+session is a "run it" rather than a "build it" — the improvement pitches from section 6 are now
+Experiments 3 and 4 in the notebook, written and unit-tested.
 
 ---
 
@@ -72,27 +77,67 @@ Spread across a 16× difference in prompt length: **~1.2 s (≈5%), with the lon
 
 4. **The harness is solid.** Reproducible, unattended, self-verifying on model identity, one T4, ~7.5 min. Ready to point at a bigger model unchanged.
 
-## 5. The ask — GPU for the full-scale model
+## 5. The ask — GPU for the full-scale model (granted)
 
-We want to run the **identical harness on the full-scale LTX-Video model (≈13 B parameters, non-distilled, 0.9.8)** before building improvements on top of the 2B findings.
+We asked to run the **identical harness on the full-scale LTX-Video model (≈13 B parameters, non-distilled, 0.9.8)** before building improvements on top of the 2B findings.
 
 **Why:**
 - **Confirm** the prompt-efficiency result holds at scale — we don't want to design a prompt-efficiency intervention around a distillation artifact.
 - **Get a real temporal-consistency baseline** from a model that produces genuine motion (the 2B under-moves).
 - **Quantify the distilled-vs-full quality gap** so our improvement proposals have a strong reference point.
 
-**Hardware needed:** the 13 B model in fp16 is ≈ 26 GB of weights alone — it does not fit the 16 GB T4 even with offload for video work. Request: **1× A100 40 GB** (or L40S / A6000 48 GB), estimated **~3–4 GPU-hours** for load + warmup + both experiments + a small prompt/seed grid.
+**Hardware needed:** the 13 B model in fp16 is ≈ 26.6 GB of weights alone — it does not fit the 16 GB T4 even with offload for video work. Confirmed with `scripts/verify_hf_repo.py` (no GPU, no download — just an HF Hub metadata check): needs **1× A100 40 GB** (or L40S / A6000 48 GB); an fp8 checkpoint variant (14.6 GB) also exists as a fallback for a smaller GPU, but needs diffusers fp8/quanto support we haven't verified.
 
-## 6. Next — proposed improvements (to pitch after the 13 B run)
+## 6. Improvement pitches — now built as Experiments 3 & 4, not just proposals
 
-**Temporal consistency**
-- Overlapped-window / context-stitched sampling for long clips instead of one long denoise.
-- A stronger eval than Farneback: RAFT warp-error + DINO/CLIP feature-consistency across frames.
-- Light latent-space motion regularization during sampling.
+Between the ask and the GPU arriving, both improvement ideas were turned into actual notebook
+experiments plus tested standalone modules, so Monday is "run it," not "build it."
 
-**Prompt efficiency**
-- A small prompt-expansion front-end (compact LM) that turns terse user prompts into detailed ones — since detail is free at inference but users don't write it.
+**Temporal consistency → Experiment 3 (distilled vs full head-to-head) + a second eval metric**
+- `notebooks/...ipynb` §3–4: the same prompt/image/seed/duration now runs through **both**
+  checkpoints in one session (load → run → free → load the other → run → free → reload the
+  original), giving a controlled distilled-vs-full number instead of a cross-session comparison.
+- A **feature-space consistency metric** (`ltx_baseline/eval_features.py`) now runs alongside the
+  optical-flow one — it embeds every frame with a small CNN and tracks how much consecutive
+  embeddings diverge, catching appearance/identity drift that pixel-flow alone can miss. This is
+  the practical version of the "DINO/CLIP feature-consistency" idea from the original pitch;
+  unit-tested with a synthetic abrupt-content-swap sequence (`tests/test_eval_features.py`) that
+  confirms it actually flags the swapped frame as the local minimum of similarity.
+- Overlapped-window / context-stitched sampling and latent-space motion regularization are still
+  future work — they're *interventions*, and we don't have a confirmed-degrading 13B baseline to
+  design them against yet. That's what Monday's run is for.
+
+**Prompt efficiency → Experiment 4 (prompt-expansion front-end)**
+- `ltx_baseline/prompt_expansion.py`: a deterministic, template-based expander (no model, no GPU
+  cost) that turns a short prompt into a long-style one, seeded off the input text so it's
+  reproducible. Unit-tested (`tests/test_prompt_expansion.py`) for determinism, that it preserves
+  the original subject, and that it actually adds substantial detail.
+- Experiment 4 in the notebook generates the **raw short**, **auto-expanded**, and **hand-written
+  long** prompts back to back from the same image/seed, so the auto-expanded clip can be judged
+  directly against both ends — the concrete test of "does a free intervention recover most of the
+  quality gap."
+- If the template version doesn't hold up, the natural next step is a small LM-based expander
+  instead of fixed templates — but that's now a decision informed by data, not a guess.
+
+Both experiments are individually toggle-able (`RUN_EXPERIMENTS` in the notebook's config cell)
+in case a GPU session runs short on time; Experiments 1–2 never depend on either.
+
+## 7. Monday runbook
+
+1. `ACTIVE_MODEL = "13b_dev"` in the config cell.
+2. Run through section 2 only first (load + identity check) — confirms `from_single_file`
+   actually succeeds on the 13B file and shows real VRAM headroom, which we could **not** check
+   without a GPU. If `identity_ok` is false or it OOMs, stop and fix before burning more time.
+3. Run All. Expect roughly: 13B weight download (the long pole — largest ask an `HF_TOKEN` earns
+   its keep on), Experiment 1 (3 prompts × 3 seeds), Experiment 2 (2 durations, both metrics),
+   Experiment 3 (loads the 2B for comparison, so a second download), Experiment 4 (3 prompts,
+   cheap).
+4. Copy the resulting `results.json` into `results/run3_<date>_13b_dev.json` and run
+   `python scripts/compare_runs.py --out results/comparison.md` to fold it into the comparison
+   table.
+5. Update this doc's §3–4 with the 13B numbers, then move to §6's "next" items with real evidence
+   behind them.
 
 ---
 
-*Notebook + full logs: [`notebooks/ltxv_2b_distilled_baseline.ipynb`](../notebooks/ltxv_2b_distilled_baseline.ipynb) · raw metrics: `results.json` (attached from each run).*
+*Notebook + full logs: [`notebooks/ltxv_2b_distilled_baseline.ipynb`](../notebooks/ltxv_2b_distilled_baseline.ipynb) · raw metrics: `results/*.json` · modules + tests: [`ltx_baseline/`](../ltx_baseline/), [`tests/`](../tests/).*

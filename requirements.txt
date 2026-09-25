@@ -1,7 +1,7 @@
 # Runtime for the LTX-Video baseline notebook.
-# torch is intentionally omitted: on Kaggle it ships with the image (CUDA build);
-# installing it here risks clobbering that build. Install torch separately if
-# running locally.
+# torch/torchvision are intentionally omitted: on Kaggle they ship with the image
+# (CUDA build); installing them here risks clobbering that build. Install both
+# separately if running locally (see requirements-dev.txt).
 diffusers>=0.32.0
 transformers>=4.44.0
 accelerate>=0.33.0
@@ -11,3 +11,4 @@ imageio>=2.34.0
 imageio-ffmpeg
 opencv-python-headless
 pandas
+matplotlib

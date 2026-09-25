@@ -1,45 +1,63 @@
 # LTX-Video — Temporal-Consistency & Prompt-Efficiency Baselines
 
-Baseline experiments for **LTX-Video (LTX-1, `ltxv-2b-0.9.8-distilled`)** run through the
-`diffusers` `LTXImageToVideoPipeline`, built to run **top-to-bottom on a Kaggle T4 GPU
-(16 GB VRAM)** with no manual intervention.
+Baseline experiments for **LTX-Video (LTX-1)** — both `ltxv-2b-0.9.8-distilled` and, on the
+newly assigned GPU, the full-scale `ltxv-13b-0.9.8-dev` — run through the `diffusers`
+`LTXImageToVideoPipeline`, built to run **top-to-bottom with no manual intervention** on
+whichever GPU is targeted (Kaggle T4 for the 2B model, an A100 40GB+ for the 13B one).
 
 ## What's here
 
 | Path | Purpose |
 |---|---|
-| [`notebooks/ltxv_2b_distilled_baseline.ipynb`](notebooks/ltxv_2b_distilled_baseline.ipynb) | The full experiment notebook (setup → model load → 2 experiments → results → failure analysis). Self-contained -- Kaggle can't `pip install` this private repo, so its cells duplicate `ltx_baseline/` rather than import it. |
-| [`ltx_baseline/metrics.py`](ltx_baseline/metrics.py) | The pure-math pieces (frame/dim snapping, the optical-flow consistency metric) as an importable, **tested** module -- the reference implementation the notebook cells mirror. |
-| [`tests/test_metrics.py`](tests/test_metrics.py) | No-GPU unit tests, including synthetic motion sequences that calibrate the consistency metric (does it actually rank jittery motion as less consistent? is it resolution-invariant?). Runs in ~1s on a laptop. |
+| [`notebooks/ltxv_2b_distilled_baseline.ipynb`](notebooks/ltxv_2b_distilled_baseline.ipynb) | The full experiment notebook: setup → model load → 4 experiments → results → failure analysis. Self-contained -- Kaggle can't `pip install` this private repo, so its cells duplicate `ltx_baseline/` rather than import it. |
+| [`ltx_baseline/metrics.py`](ltx_baseline/metrics.py) | Frame/dim snapping + the optical-flow consistency metric, as a **tested** module -- the reference implementation the notebook cells mirror. |
+| [`ltx_baseline/eval_features.py`](ltx_baseline/eval_features.py) | The feature-space (appearance-drift) consistency metric -- catches identity/appearance changes that pixel-flow alone can miss. Also tested. |
+| [`ltx_baseline/prompt_expansion.py`](ltx_baseline/prompt_expansion.py) | Deterministic, template-based short→long prompt expansion -- the prompt-efficiency improvement pitch, as running code. Also tested. |
+| [`tests/`](tests/) | 20 no-GPU unit tests across the three modules above, including synthetic motion/appearance sequences that calibrate each metric. Runs in ~15s on a laptop. |
 | [`scripts/verify_hf_repo.py`](scripts/verify_hf_repo.py) | No-GPU pre-flight check for a checkpoint's HF repo layout (file exists, size, text-encoder subfolders) -- run this **before** starting a paid GPU session on a new checkpoint. |
 | [`scripts/compare_runs.py`](scripts/compare_runs.py) | Builds the cross-run comparison table from everything in `results/`. |
 | [`results/`](results/) | Archived `results.json` from each real run (see `results/README.md`). |
-| `requirements.txt` | Kaggle dependency floor (the notebook installs these itself too). `requirements-dev.txt` adds `pytest` for local work. |
+| `requirements.txt` | Kaggle dependency floor (the notebook installs these itself too). `requirements-dev.txt` adds `pytest`/`torch`/`torchvision` for local work. |
 | [`docs/BASELINE_RESULTS.md`](docs/BASELINE_RESULTS.md) | The write-up: what we found, and the GPU ask for the 13B model. |
 
-## The two experiments
+## The four experiments
 
 1. **Prompt quality / efficiency** — one fixed image, prompt swept across three lengths
    (~55 / ~20 / 5 words), each repeated across a few seeds (`SEEDS` in the config cell) so a
    gap between prompts can be told apart from sampling noise. Logs generation wall-time
-   (mean ± std) per prompt and writes an MP4 for each, so the compute cost and the quality
-   payoff of prompt detail can be judged together.
+   (mean ± std) per prompt and writes an MP4 for each.
 2. **Temporal consistency** — one prompt + image, a ~3 s clip vs a ~8 s clip, same resolution.
-   Each is scored with an OpenCV Farneback optical-flow metric: motion energy (px/step) plus a
-   **scale-free jitter score** (coefficient of variation -- "how bumpy is the motion relative to
-   how much motion there is"), plus a per-step timeline plot. This is the null baseline any
-   consistency intervention is measured against.
+   Scored two independent ways: an OpenCV Farneback optical-flow metric (motion energy + a
+   **scale-free jitter score**), and a ResNet18 embedding **feature-consistency score** that
+   catches appearance/identity drift pixel-flow alone can miss. Plus a per-step timeline plot
+   for both. This is the null baseline any consistency intervention is measured against.
+3. **Distilled (2B) vs full (13B) head-to-head** — the same prompt/image/seed/duration run
+   through both checkpoints in one session (load → run → free → load the other → run → free →
+   reload the original), so the distilled-vs-full gap is a real, controlled number instead of a
+   cross-session comparison. This is "the ask" from `docs/BASELINE_RESULTS.md` made runnable.
+   Togglable via `RUN_EXPERIMENTS["exp3_distilled_vs_full"]` (it doubles load/network time).
+4. **Prompt-expansion front-end** — the raw 5-word short prompt, a deterministically
+   auto-expanded version of it (`ltx_baseline/prompt_expansion.py`, no model/GPU cost), and the
+   hand-written 55-word long prompt, generated back to back so the auto-expanded clip can be
+   judged directly against both ends. The concrete test of the "prompt-expansion" improvement
+   pitch. Togglable via `RUN_EXPERIMENTS["exp4_prompt_expansion"]` (cheap; on by default).
 
 Outputs: `outputs/*.mp4` and `results.json` (every knob + every measurement, for cross-run diffs).
 
-## Running on Kaggle
+## Running on Kaggle (or wherever the assigned GPU is)
 
 1. New Notebook → **File → Import Notebook** → upload `ltxv_2b_distilled_baseline.ipynb`.
-2. Settings → **Accelerator: GPU T4 x2** (one T4 is used) or the assigned A100 for the 13B run, **Internet: On**.
-3. *(Optional)* Add-ons → Secrets → `HF_TOKEN` — not required, the LTX-Video repo is public.
-4. To target the 13B model: in the config cell, set `ACTIVE_MODEL = "13b_dev"` (see
-   `MODEL_CONFIGS` -- everything else follows from that one line).
-5. Run All.
+2. Settings → **Accelerator**: GPU T4 for the 2B model, or the assigned A100 for the 13B run.
+   **Internet: On** (weights + the one-time ~45MB ResNet18 download both need it).
+3. *(Optional)* Add-ons → Secrets → `HF_TOKEN` — not required, the LTX-Video repo is public, but
+   speeds up the multi-GB download and matters more for the 26.6GB 13B checkpoint.
+4. To target the 13B model: in the config cell (2a), set `ACTIVE_MODEL = "13b_dev"` (see
+   `MODEL_CONFIGS` -- everything else, including Experiment 3's comparison target, follows from
+   that one line).
+5. If the session is short on time, set `RUN_EXPERIMENTS["exp3_distilled_vs_full"] = False`
+   and/or `"exp4_prompt_expansion" = False` in the same cell -- Experiments 1 and 2 never depend
+   on either.
+6. Run All.
 
 ## Local dev (no GPU needed)
 
@@ -50,7 +68,7 @@ python scripts/verify_hf_repo.py --checkpoint ltxv-13b-0.9.8-dev.safetensors
 python scripts/compare_runs.py --out results/comparison.md
 ```
 
-## Before the next GPU session (13B model)
+## Before the next GPU session (13B model) — everything below is done, nothing needs a GPU
 
 `scripts/verify_hf_repo.py` already confirmed, without downloading any weights:
 
@@ -60,10 +78,23 @@ python scripts/compare_runs.py --out results/comparison.md
 - The same repo has the `text_encoder/` + `tokenizer/` subfolders the loader needs, same as the
   2B checkpoint -- the working loader pattern from run 2 carries over unchanged.
 
-So the loader risk from run 1 is de-risked before spending any GPU time. What's *not* yet
-verified without a GPU: that `from_single_file` actually succeeds on the 13B file (only the repo
-layout was checked), and real VRAM headroom once the T5 encoder + VAE decode are loaded alongside
-it.
+And the notebook itself is ready to point at it:
+
+- `MODEL_CONFIGS["13b_dev"]` is already defined; switching is `ACTIVE_MODEL = "13b_dev"`, one line.
+- The loader (`load_pipeline_for`) and memory-efficiency setup (`configure_pipeline_for_inference`)
+  are both refactored to take a model config as an argument, so they're reused as-is by
+  Experiment 3's head-to-head run -- no new loading code needed on the day.
+- Experiment 3 (distilled-vs-full) and Experiment 4 (prompt expansion) are written, and their
+  pure-Python pieces (`ltx_baseline/prompt_expansion.py`, the metric in
+  `ltx_baseline/eval_features.py`) are unit-tested now, offline.
+
+What's *not* yet verified without a GPU: that `from_single_file` actually succeeds on the 13B
+file (only the repo layout was checked), real VRAM headroom once T5 + VAE decode + the ResNet18
+feature model are all resident alongside a 26.6GB transformer, and whether `enable_model_cpu_offload`
+is enough or the 13B run needs `enable_sequential_cpu_offload` instead. First move on the GPU:
+run cells through section 2 only (`ACTIVE_MODEL = "13b_dev"`) and check `identity_ok` /
+`transformer_params_billion` before running the full sweep -- see "Next obvious step" in the
+project history for why.
 
 ## Run history
 
@@ -77,10 +108,12 @@ Two Kaggle T4 runs so far (2B distilled); full numbers in
   length has ~no effect on generation time; also showed the calm-landscape prompt produced
   near-static video, which is why Exp 2 now defaults to a high-motion prompt and a scale-free
   (CV) jitter metric instead of raw variance.
-- **Next** — the 13B (`ltxv-13b-0.9.8-dev`) run on the newly assigned GPU. Pre-flight-checked
-  with `scripts/verify_hf_repo.py` (see "Before the next GPU session" above); not yet run.
+- **Next** — the 13B (`ltxv-13b-0.9.8-dev`) run on the newly assigned GPU, now with Experiments 3
+  and 4 built and ready alongside it. Not yet run.
 
 ## Research direction
 
 Improving **long-clip temporal consistency** and understanding **how much prompt detail is
-actually worth**. See §6 of the notebook for the failure-mode hypotheses and next steps.
+actually worth** -- Experiments 3 and 4 turn both of those directly into runnable code instead of
+just a write-up. See §8 of the notebook for the failure-mode hypotheses and what to fill in after
+running.
