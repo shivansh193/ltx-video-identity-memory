@@ -1,0 +1,5 @@
+# Local dev / CI only -- not installed on Kaggle (see requirements.txt for that).
+# Lets you run `pytest tests/` and the scripts/ tools on your own machine, no GPU needed.
+-r requirements.txt
+pytest>=8.0
+huggingface_hub>=0.24.0

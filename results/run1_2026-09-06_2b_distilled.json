@@ -1,0 +1,97 @@
+{
+  "run_note": "First Kaggle T4 run. Model identity unverified (from_single_file failed on the missing T5 encoder and silently fell back to from_pretrained). Exp1 timing has a warmup confound (first prompt paid a ~25s one-time CUDA autotune tax). Exp2 compared two DIFFERENT resolutions, so the flow-var ratio is inflated. Kept as a historical record; do not treat these numbers as valid measurements. See run2 for the locked baseline and docs/BASELINE_RESULTS.md for the full story.",
+  "meta": {
+    "created_utc": "2026-09-06T14:01:01.821397+00:00",
+    "model": "ltxv-2b-0.9.8-distilled",
+    "pipeline_class": "LTXImageToVideoPipeline",
+    "dtype": "float16",
+    "device": "cuda-T4",
+    "gpu": "Tesla T4",
+    "seed": 42,
+    "fps": 24,
+    "num_inference_steps": 8,
+    "guidance_scale": 1.0,
+    "versions": {
+      "python": "3.12.13",
+      "torch": "2.10.0+cu128",
+      "diffusers": "0.40.0",
+      "transformers": "5.16.1",
+      "opencv": "5.0.0"
+    }
+  },
+  "experiment_1_prompt_quality": [
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "long",
+      "prompt_word_count": 82,
+      "resolution": "512x320",
+      "num_frames": 41,
+      "fps": 24,
+      "video_length_sec": 1.708,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 49.43,
+      "output_path": "outputs/exp1_long.mp4"
+    },
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "medium",
+      "prompt_word_count": 17,
+      "resolution": "512x320",
+      "num_frames": 41,
+      "fps": 24,
+      "video_length_sec": 1.708,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 21.83,
+      "output_path": "outputs/exp1_medium.mp4"
+    },
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "short",
+      "prompt_word_count": 5,
+      "resolution": "512x320",
+      "num_frames": 41,
+      "fps": 24,
+      "video_length_sec": 1.708,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 21.55,
+      "output_path": "outputs/exp1_short.mp4"
+    }
+  ],
+  "experiment_2_temporal_consistency": [
+    {
+      "experiment": "2_temporal_consistency",
+      "duration_label": "short_3s",
+      "resolution": "512x320",
+      "num_frames": 65,
+      "fps": 24,
+      "video_length_sec": 2.708,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 23.36,
+      "consistency_score_flow_var": 0.000149,
+      "flow_mag_mean": 0.044152,
+      "flow_mag_max": 0.08066,
+      "n_flow_pairs": 64,
+      "output_path": "outputs/exp2_short_3s.mp4"
+    },
+    {
+      "experiment": "2_temporal_consistency",
+      "duration_label": "long_8s",
+      "resolution": "384x256",
+      "num_frames": 185,
+      "fps": 24,
+      "video_length_sec": 7.708,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 26.88,
+      "consistency_score_flow_var": 0.002195,
+      "flow_mag_mean": 0.061677,
+      "flow_mag_max": 0.227461,
+      "n_flow_pairs": 184,
+      "output_path": "outputs/exp2_long_8s.mp4"
+    }
+  ]
+}

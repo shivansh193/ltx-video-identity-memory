@@ -1,0 +1,102 @@
+{
+  "run_note": "Locked 2B-distilled baseline. Model identity verified (identity_ok=true, 1.923B transformer params, loaded via from_single_file with a separately-loaded T5 encoder). Warmup confound removed. Exp2 ran both durations at the identical 512x320 resolution. NOTE: Exp2 here still used the calm-landscape prompt, which produced near-static motion (flow_mag_mean ~0.0018, fraction-of-diagonal units) -- there wasn't enough motion for the consistency metric to discriminate. The notebook was updated afterward (commit e4861ea) to use a high-motion prompt and a scale-free CV metric for future runs; this file is kept as-is as the historical record of what actually ran.",
+  "meta": {
+    "created_utc": "2026-09-07T17:07:38.864585+00:00",
+    "requested_model": "ltxv-2b-0.9.8-distilled",
+    "resolved_source": "single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video",
+    "transformer_params_billion": 1.923,
+    "identity_ok": true,
+    "pipeline_class": "LTXImageToVideoPipeline",
+    "dtype": "float16",
+    "device": "cuda-T4",
+    "gpu": "Tesla T4",
+    "seed": 42,
+    "fps": 24,
+    "num_inference_steps": 8,
+    "guidance_scale": 1.0,
+    "flow_analysis_resolution": "256x160",
+    "flow_units": "fraction of frame diagonal per step (superseded by px/step + CV in later notebook revisions)",
+    "versions": {
+      "python": "3.12.13",
+      "torch": "2.10.0+cu128",
+      "diffusers": "0.40.0",
+      "transformers": "5.16.1",
+      "opencv": "5.0.0"
+    }
+  },
+  "experiment_1_prompt_quality": [
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "long",
+      "prompt_word_count": 82,
+      "resolution": "512x320",
+      "num_frames": 49,
+      "fps": 24,
+      "video_length_sec": 2.042,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 21.77,
+      "output_path": "outputs/exp1_long.mp4"
+    },
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "medium",
+      "prompt_word_count": 17,
+      "resolution": "512x320",
+      "num_frames": 49,
+      "fps": 24,
+      "video_length_sec": 2.042,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 23.0,
+      "output_path": "outputs/exp1_medium.mp4"
+    },
+    {
+      "experiment": "1_prompt_quality",
+      "prompt_label": "short",
+      "prompt_word_count": 5,
+      "resolution": "512x320",
+      "num_frames": 49,
+      "fps": 24,
+      "video_length_sec": 2.042,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 22.83,
+      "output_path": "outputs/exp1_short.mp4"
+    }
+  ],
+  "experiment_2_temporal_consistency": [
+    {
+      "experiment": "2_temporal_consistency",
+      "duration_label": "short_3s",
+      "resolution": "512x320",
+      "num_frames": 73,
+      "fps": 24,
+      "video_length_sec": 3.042,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 24.32,
+      "consistency_score_flow_var": 2e-06,
+      "flow_mag_mean": 0.001859,
+      "flow_mag_max": 0.005996,
+      "n_flow_pairs": 72,
+      "output_path": "outputs/exp2_short_3s.mp4"
+    },
+    {
+      "experiment": "2_temporal_consistency",
+      "duration_label": "long_8s",
+      "resolution": "512x320",
+      "num_frames": 193,
+      "fps": 24,
+      "video_length_sec": 8.042,
+      "num_inference_steps": 8,
+      "seed": 42,
+      "generation_time_sec": 33.01,
+      "consistency_score_flow_var": 0.0,
+      "flow_mag_mean": 0.001422,
+      "flow_mag_max": 0.001918,
+      "n_flow_pairs": 192,
+      "output_path": "outputs/exp2_long_8s.mp4"
+    }
+  ]
+}
