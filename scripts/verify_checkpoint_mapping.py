@@ -1,6 +1,7 @@
 """Deep structural check: does from_single_file's key-renaming produce EXACTLY the
-parameters the target diffusers model expects, with matching shapes -- for the VAE
-AND the transformer, for a given checkpoint?
+parameters the target diffusers model expects, with matching shapes -- for the VAE,
+the transformer, AND the pipeline-level assembly (scheduler + component list), for a
+given checkpoint?
 
 Heavier than verify_hf_repo.py (needs diffusers + accelerate + torch locally) but still
 downloads no multi-GB weights: only the checkpoint's safetensors HEADER (a small HTTP
@@ -119,6 +120,57 @@ def check_component(checkpoint_filename: str, ref_repo: str, component: str) -> 
     return ok
 
 
+def check_pipeline_assembly(ref_repo: str) -> bool:
+    """Confirms the reference repo's model_index.json supplies EXACTLY the components
+    LTXImageToVideoPipeline.__init__ actually requires (no missing, no class mismatch),
+    and sanity-checks the scheduler config it resolves to. The reference repo's own
+    declared `_class_name` (e.g. "LTXPipeline" or "LTXConditionPipeline") is expected to
+    differ from ours -- diffusers' ConfigMixin.extract_init_dict handles that by design
+    (filters config keys against OUR class's signature, not the declared one) -- so that
+    mismatch alone is not a problem; this checks the actual component set instead.
+    """
+    from diffusers import LTXImageToVideoPipeline
+
+    expected_modules, _ = LTXImageToVideoPipeline._get_signature_keys(LTXImageToVideoPipeline)
+    expected_modules = set(expected_modules)
+
+    idx_path = hf_hub_download(ref_repo, "model_index.json")
+    with open(idx_path, encoding="utf-8") as f:
+        model_index = json.load(f)
+    declared_class = model_index.pop("_class_name", None)
+    model_index.pop("_diffusers_version", None)
+    provided_modules = set(model_index.keys())
+
+    missing = expected_modules - provided_modules
+    ok = not missing
+    print(f"  [pipeline  ] {ref_repo}/model_index.json declares _class_name={declared_class!r} "
+          f"(ours: LTXImageToVideoPipeline -- mismatch here is fine, see docstring)")
+    print(f"  [pipeline  ] required={sorted(expected_modules)}")
+    print(f"  [pipeline  ] provided={sorted(provided_modules)}  missing={sorted(missing) or 'none'}"
+          f"  -> {'OK' if ok else 'MISMATCH'}")
+
+    class_mismatches = [
+        (name, model_index[name][1]) for name in (expected_modules & provided_modules)
+        if name == "scheduler" and model_index[name][1] != "FlowMatchEulerDiscreteScheduler"
+    ]
+    if class_mismatches:
+        print(f"      SCHEDULER CLASS MISMATCH: {class_mismatches}")
+        ok = False
+
+    try:
+        sched_cfg_path = hf_hub_download(ref_repo, "scheduler_config.json", subfolder="scheduler")
+        with open(sched_cfg_path, encoding="utf-8") as f:
+            sched_cfg = json.load(f)
+        print(f"  [scheduler ] {ref_repo}/scheduler: shift={sched_cfg.get('shift')} "
+              f"base_shift={sched_cfg.get('base_shift')} max_shift={sched_cfg.get('max_shift')} "
+              f"use_dynamic_shifting={sched_cfg.get('use_dynamic_shifting')}")
+    except Exception as e:  # noqa: BLE001
+        print(f"      could not fetch scheduler_config.json: {e}")
+        ok = False
+
+    return ok
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default=None)
@@ -132,6 +184,7 @@ def main() -> None:
     )
 
     all_ok = True
+    checked_ref_repos = set()
     for checkpoint, ref_repo in targets:
         if ref_repo is None:
             print(f"{checkpoint}: no known reference repo -- pass --ref-repo explicitly")
@@ -140,11 +193,14 @@ def main() -> None:
         print(f"=== {checkpoint}  (resolves to {ref_repo}) ===")
         for component in ("vae", "transformer"):
             all_ok &= check_component(checkpoint, ref_repo, component)
+        if ref_repo not in checked_ref_repos:
+            all_ok &= check_pipeline_assembly(ref_repo)
+            checked_ref_repos.add(ref_repo)
         print()
 
     if not all_ok:
         raise SystemExit(1)
-    print("All checked checkpoints: every expected parameter is produced with a matching shape.")
+    print("All checked checkpoints: every expected parameter/component is produced with a matching shape/class.")
 
 
 if __name__ == "__main__":

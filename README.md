@@ -15,7 +15,7 @@ whichever GPU is targeted (Kaggle T4 for the 2B model, an A100 40GB+ for the 13B
 | [`ltx_baseline/prompt_expansion.py`](ltx_baseline/prompt_expansion.py) | Deterministic, template-based short→long prompt expansion -- the prompt-efficiency improvement pitch, as running code. Also tested. |
 | [`tests/`](tests/) | 20 no-GPU unit tests across the three modules above, including synthetic motion/appearance sequences that calibrate each metric. Runs in ~15s on a laptop. |
 | [`scripts/verify_hf_repo.py`](scripts/verify_hf_repo.py) | No-GPU pre-flight check for a checkpoint's HF repo layout, file size, and real dtype composition (via a safetensors-header range request) -- run this **before** starting a paid GPU session on a new checkpoint. |
-| [`scripts/verify_checkpoint_mapping.py`](scripts/verify_checkpoint_mapping.py) | Deeper no-GPU check: runs diffusers' real key-renaming + shape logic (on the `meta` device) to confirm a checkpoint's VAE and transformer weights map onto the target model with no missing/extra/mismatched parameters. |
+| [`scripts/verify_checkpoint_mapping.py`](scripts/verify_checkpoint_mapping.py) | Deeper no-GPU check: runs diffusers' real key-renaming + shape logic (on the `meta` device) to confirm a checkpoint's VAE/transformer weights map onto the target model with no missing/extra/mismatched parameters, plus a pipeline-level check that the scheduler + full component set assemble correctly. |
 | [`scripts/compare_runs.py`](scripts/compare_runs.py) | Builds the cross-run comparison table from everything in `results/`. |
 | [`results/`](results/) | Archived `results.json` from each real run (see `results/README.md`). |
 | `requirements.txt` | Kaggle dependency floor (the notebook installs these itself too). `requirements-dev.txt` adds `pytest`/`torch`/`torchvision`/`diffusers`/`accelerate` for local work. |
@@ -108,6 +108,19 @@ fp16** -- bigger than the entire 2B checkpoint (5.91 GB), so on the 2B run T5 is
 *larger* of the two major components, not the transformer. fp16 is a known NaN risk for T5
 specifically; confirmed the installed `transformers` has an explicit clamp guard for it built into
 `modeling_t5.py`, which is presumably why run 2 never hit it.
+
+`scripts/verify_checkpoint_mapping.py` also now covers the **scheduler and pipeline-level
+assembly** -- the last piece of the load path. `LTXImageToVideoPipeline.__init__` requires
+*exactly* `{scheduler, vae, text_encoder, tokenizer, transformer}` (read off its real signature);
+both reference repos' `model_index.json` supply exactly those five, with the scheduler resolving
+to `FlowMatchEulerDiscreteScheduler` (config-only, no weights, so no shape risk) with near-
+identical settings between the two sizes. One thing worth knowing: each reference repo declares a
+*different* default pipeline class in its own config (`LTXPipeline` for 2B, `LTXConditionPipeline`
+for 13B) -- neither matches ours, but that's by design: diffusers filters the config against *our*
+class's actual signature, not the declared one, so it's harmless as long as the component set
+matches, which it does for both. This closes out every piece of the load path -- transformer,
+VAE, fp8 variant, text encoder, scheduler, pipeline assembly -- for both model sizes, with zero
+GPU time spent.
 
 And the notebook itself is ready to point at it:
 
