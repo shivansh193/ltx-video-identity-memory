@@ -86,7 +86,9 @@ We asked to run the **identical harness on the full-scale LTX-Video model (≈13
 - **Get a real temporal-consistency baseline** from a model that produces genuine motion (the 2B under-moves).
 - **Quantify the distilled-vs-full quality gap** so our improvement proposals have a strong reference point.
 
-**Hardware needed:** the 13 B model in fp16 is ≈ 26.6 GB of weights alone — it does not fit the 16 GB T4 even with offload for video work. Confirmed with `scripts/verify_hf_repo.py` (no GPU, no download — just an HF Hub metadata check): needs **1× A100 40 GB** (or L40S / A6000 48 GB); an fp8 checkpoint variant (14.6 GB) also exists as a fallback for a smaller GPU, but needs diffusers fp8/quanto support we haven't verified.
+**Hardware needed:** the 13 B model (stored as BF16) is ≈ 26.6 GB of weights alone — it does not fit the 16 GB T4 even with offload for video work. Confirmed with `scripts/verify_hf_repo.py` (no GPU, no download — just an HF Hub metadata check + a small safetensors-header range request): needs **1× A100 40 GB** (or L40S / A6000 48 GB).
+
+An fp8 checkpoint variant (14.6 GB download, mixed precision — 480/1444 tensors natively `F8_E4M3`, the rest `BF16`) also exists. We initially flagged it as an unverified fallback for a smaller GPU; on inspection that's wrong on both counts. **Loading:** verified — diffusers 0.40.0's `load_model_dict_into_meta` upcasts every floating-point tensor (fp8 included) to our target dtype during loading since we don't configure a quantizer, and we confirmed `float8_e4m3fn → float16` casting works at the plain-PyTorch level locally. **VRAM:** it does *not* help — once loaded as fp16 it's the same ~26.6 GB resident as the full checkpoint, so it still needs the A100. It only saves download bandwidth/time (roughly half). Genuine VRAM savings would need `torch_dtype=torch.float8_e4m3fn` end-to-end plus a GPU with native FP8 tensor cores (Ada/Hopper, compute capability ≥ 8.9) — an A100 is Ampere (8.0) and doesn't qualify, so this isn't a lever for the assigned hardware.
 
 ## 6. Improvement pitches — now built as Experiments 3 & 4, not just proposals
 

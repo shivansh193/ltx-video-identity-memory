@@ -72,11 +72,18 @@ python scripts/compare_runs.py --out results/comparison.md
 
 `scripts/verify_hf_repo.py` already confirmed, without downloading any weights:
 
-- `ltxv-13b-0.9.8-dev.safetensors` exists in `Lightricks/LTX-Video`, **26.6 GB** (fp16) — needs
-  an **A100 40GB+**; a `-fp8` variant (14.6 GB) exists too but needs diffusers fp8/quanto support
-  we haven't verified.
+- `ltxv-13b-0.9.8-dev.safetensors` exists in `Lightricks/LTX-Video`, **26.6 GB** (stored as BF16,
+  1444/1444 tensors) — needs an **A100 40GB+**.
 - The same repo has the `text_encoder/` + `tokenizer/` subfolders the loader needs, same as the
   2B checkpoint -- the working loader pattern from run 2 carries over unchanged.
+- A `-fp8` variant (14.6 GB download) also exists, and **it loads via the exact same code path**
+  -- confirmed by reading diffusers 0.40.0's `load_model_dict_into_meta` (it upcasts every
+  floating-point tensor, fp8 included, to `DTYPE` when no quantizer is configured, which is our
+  case) and cross-checked locally that `float8_e4m3fn -> float16` casting works on plain PyTorch.
+  It's genuinely mixed precision (480/1444 tensors natively `F8_E4M3`, per
+  `scripts/verify_hf_repo.py --checkpoint ltxv-13b-0.9.8-dev-fp8.safetensors`). **Caveat:** this
+  only saves download bytes/time, not VRAM -- once loaded as fp16 it's still ~26.6 GB resident,
+  same as the full checkpoint, so it does **not** make the model fit a smaller GPU on its own.
 
 And the notebook itself is ready to point at it:
 
