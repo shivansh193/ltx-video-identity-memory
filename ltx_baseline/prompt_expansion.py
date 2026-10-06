@@ -74,3 +74,54 @@ def expansion_stats(short_prompt: str, expanded_prompt: str) -> dict:
         "expanded_words": ew,
         "expansion_ratio": round(ew / sw, 2) if sw else None,
     }
+
+
+# ---------------------------------------------------------------------------------------
+# Motion-aware expansion.
+#
+# Run 2 showed the distilled 2B freezing on a calm prompt, and the generic templates above can
+# make that WORSE: _MOTION/_CAMERA include "almost imperceptible frame to frame" and "a static
+# locked-off frame, no camera movement". This expander first checks whether the prompt already
+# carries a motion cue; if not it injects an *active* motion + camera clause, written in the
+# chronological "subject action, then camera" order Lightricks' prompting guidance recommends.
+# ---------------------------------------------------------------------------------------
+import re
+
+# (?<![a-z]) = "not preceded by a letter": a word-START anchor, so "pan" matches "pans" but not
+# "expanded"/"japan", "run" matches "running" but not "grunge".
+_MOTION_CUE = re.compile(
+    r"(?<![a-z])(mov\w*|walk\w*|run\w*|flow\w*|drift\w*|sway\w*|ripple\w*|rotat\w*|spin\w*|"
+    r"pan|pans|panning|dolly\w*|track\w*|zoom\w*|fly\w*|flies|glid\w*|wav\w*|swirl\w*|rush\w*|"
+    r"speed\w*|race\w*|racing|drive\w*|driving|jump\w*|danc\w*|swim\w*|fall\w*|rise\w*|rising|"
+    r"bloom\w*|blow\w*|billow\w*|crash\w*|roll\w*|orbit\w*|push\w*|pull\w*|travel\w*)", re.I)
+
+_ACTIVE_MOTION = [
+    "the grass and leaves sway and ripple continuously in a steady wind, clouds drifting across the sky",
+    "everything in the scene is in gentle but clearly visible motion, subjects moving at an even pace",
+    "the main subject moves steadily through the frame while the background shifts with parallax",
+    "water, foliage and light shimmer and flow continuously, with smooth uninterrupted movement",
+]
+_ACTIVE_CAMERA = [
+    "the camera slowly dollies forward in one smooth continuous move",
+    "the camera tracks steadily to the right, keeping the subject in frame",
+    "the camera glides in a slow arc around the subject",
+    "the camera pushes in steadily with a slight upward tilt",
+]
+
+
+def has_motion_cue(prompt: str) -> bool:
+    return bool(_MOTION_CUE.search(prompt))
+
+
+def motion_aware_expand(short_prompt: str, variant: int = 0) -> str:
+    """Add detail like expand_prompt, but guarantee an active motion + camera clause.
+    If the prompt already describes motion we keep its wording and only add camera + style."""
+    rng = random.Random(_stable_seed(short_prompt) + 7919 + variant)
+    core = short_prompt.strip().rstrip(".")
+    parts = [core]
+    if not has_motion_cue(core):
+        parts.append(rng.choice(_ACTIVE_MOTION))
+    parts.append(rng.choice(_ACTIVE_CAMERA))
+    parts.append(rng.choice(_LIGHTING))
+    parts.append(_STYLE_SUFFIX)
+    return ", ".join(parts)

@@ -34,6 +34,18 @@ def _get_model():
     return _MODEL, _DEVICE, _TRANSFORM
 
 
+def _embed(frames):
+    model, device, tfm = _get_model()
+    imgs = []
+    for f in frames:
+        img = f.convert("RGB") if hasattr(f, "convert") else Image.fromarray(np.asarray(f)).convert("RGB")
+        imgs.append(tfm(img))
+    batch = torch.stack(imgs).to(device)
+    with torch.no_grad():
+        feats = model(batch)
+    return F.normalize(feats, dim=1)
+
+
 def feature_consistency_score(frames) -> dict:
     """
     frames: list of RGB images (PIL.Image or ndarray).
@@ -44,22 +56,27 @@ def feature_consistency_score(frames) -> dict:
       feat_sim_std  -> how much similarity itself varies over the clip
       per_step_feat_sim -> full series, for a timeline plot alongside the flow one
     """
-    model, device, tfm = _get_model()
-    imgs = []
-    for f in frames:
-        img = f.convert("RGB") if hasattr(f, "convert") else Image.fromarray(np.asarray(f)).convert("RGB")
-        imgs.append(tfm(img))
-    batch = torch.stack(imgs).to(device)
-
-    with torch.no_grad():
-        feats = model(batch)
-    feats = F.normalize(feats, dim=1)
+    feats = _embed(frames)
     sims = (feats[:-1] * feats[1:]).sum(dim=1).cpu().numpy().astype(np.float64)
-
     return {
         "feat_sim_mean": float(sims.mean()) if sims.size else 1.0,
         "feat_sim_min": float(sims.min()) if sims.size else 1.0,
         "feat_sim_std": float(sims.std()) if sims.size else 0.0,
         "n_pairs": int(sims.size),
         "per_step_feat_sim": [round(x, 5) for x in sims.tolist()],
+    }
+
+
+def anchor_similarity_curve(frames, anchor) -> dict:
+    """Identity drift: cosine similarity of every frame to a fixed ANCHOR image (e.g. the
+    conditioning image). Consecutive-frame similarity can stay ~1 while a subject slowly
+    wanders away (each step small, the sum large); similarity to a fixed anchor cannot hide
+    that. This is the drift metric used for chained long-video generation."""
+    feats = _embed([anchor, *frames])
+    sims = (feats[1:] * feats[0:1]).sum(dim=1).cpu().numpy().astype(np.float64)
+    return {
+        "anchor_sim_mean": float(sims.mean()) if sims.size else 1.0,
+        "anchor_sim_min": float(sims.min()) if sims.size else 1.0,
+        "anchor_sim_last": float(sims[-1]) if sims.size else 1.0,
+        "per_frame_anchor_sim": [round(x, 5) for x in sims.tolist()],
     }

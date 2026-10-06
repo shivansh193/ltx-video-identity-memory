@@ -1,5 +1,7 @@
 # LTX-Video Baselines — Research Status
 
+> **Correction (2026-10-07).** This document (and the advisor update below) repeatedly says the next model is "13B". The intended next model is **LTX-2 19B**, not LTX-Video 13B — an assumption error on our side. The LTX-Video 13B material below (load-path verification, fp8 analysis, 26.6 GB sizing) is accurate *for LTX-Video 0.9.8 13B* and is kept, but it does not describe LTX-2. For the corrected target, the offline-verified LTX-2 load path, and everything built since run 2, see [`ROADMAP.md`](ROADMAP.md). The run-1/run-2 numbers in sections 3–4 (2B, T4) are unaffected.
+
 **Project:** Temporal consistency & prompt efficiency in LTX-Video
 **Model under test:** `ltxv-2b-0.9.8-distilled` (LTX-1, 2B-parameter distilled, image-to-video); `ltxv-13b-0.9.8-dev` next
 **Hardware:** Kaggle T4 GPU (Tesla T4, 16 GB VRAM) so far; A100 40GB+ assigned for the 13B run

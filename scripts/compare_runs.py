@@ -50,7 +50,7 @@ def exp2_rows(run: dict) -> list[dict]:
             "gen_time_s": rec["generation_time_sec"],
             "flow_mean": rec.get("flow_mag_mean"),
             "flow_var": rec.get("consistency_score_flow_var"),
-            "flow_cv": rec.get("consistency_score_flow_cv"),
+            "flow_cv": rec.get("flow_cv", rec.get("consistency_score_flow_cv")),
             "feat_sim_mean": rec.get("feat_sim_mean"),
         })
     return rows
@@ -86,6 +86,50 @@ def exp4_rows(run: dict) -> list[dict]:
     return rows
 
 
+def _mean(vals):
+    vals = [v for v in vals if isinstance(v, (int, float))]
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def exp5_rows(run: dict) -> list[dict]:
+    recs = run.get("experiment_5_motion_recovery", [])
+    out = []
+    for cond in dict.fromkeys(r["condition"] for r in recs):
+        rs = [r for r in recs if r["condition"] == cond]
+        out.append({"run": run["_file"], "condition": cond, "n": len(rs),
+                    "motion_px": _mean([r.get("flow_mag_mean") for r in rs]), "flow_cv": _mean([r.get("flow_cv") for r in rs]),
+                    "feat_sim_min": _mean([r.get("feat_sim_min") for r in rs]),
+                    "anchor_sim_min": _mean([r.get("anchor_sim_min") for r in rs])})
+    return out
+
+
+def exp6_rows(run: dict) -> list[dict]:
+    recs = run.get("experiment_6_variance_guidance", [])
+    out = []
+    for lam in dict.fromkeys(r["lambda"] for r in recs):
+        rs = [r for r in recs if r["lambda"] == lam]
+        out.append({"run": run["_file"], "lambda": lam, "n": len(rs),
+                    "motion_px": _mean([r.get("flow_mag_mean") for r in rs]), "flow_cv": _mean([r.get("flow_cv") for r in rs]),
+                    "feat_sim_min": _mean([r.get("feat_sim_min") for r in rs]),
+                    "anchor_sim_min": _mean([r.get("anchor_sim_min") for r in rs])})
+    return out
+
+
+def exp7_rows(run: dict) -> list[dict]:
+    return [{"run": run["_file"], "prompt": r["prompt_label"], "n": r["n"], "selected_seed": r["selected_seed"],
+             "dino_selected": r.get("heldout_dino_selected"), "dino_mean": r.get("heldout_dino_mean"),
+             "dino_default_seed": r.get("heldout_dino_default_seed")}
+            for r in run.get("experiment_7_best_of_n", [])]
+
+
+def exp8_rows(run: dict) -> list[dict]:
+    return [{"run": run["_file"], "variant": r["variant"], "frames": r["num_frames"],
+             "anchor_last": _mean([r.get("anchor_sim_last")]), "anchor_min": _mean([r.get("anchor_sim_min")]),
+             "flow_cv": _mean([r.get("flow_cv")]), "seam_x": _mean([r.get("seam_jump_ratio")]),
+             "dino": _mean([r.get("dino_subject_consistency")])}
+            for r in run.get("experiment_8_chaining", [])]
+
+
 def _fmt_table(rows: list[dict], cols: list[str]) -> str:
     if not rows:
         return "(no data)\n"
@@ -115,6 +159,20 @@ def main() -> None:
     e2 = [row for run in runs for row in exp2_rows(run)]
     e3 = [row for run in runs for row in exp3_rows(run)]
     e4 = [row for run in runs for row in exp4_rows(run)]
+    e5 = [row for run in runs for row in exp5_rows(run)]
+    e6 = [row for run in runs for row in exp6_rows(run)]
+    e7 = [row for run in runs for row in exp7_rows(run)]
+    e8 = [row for run in runs for row in exp8_rows(run)]
+    NEW = [
+        ("Experiment 5: motion recovery (low-pass conditioning x motion-aware prompt)", e5,
+         ["run", "condition", "n", "motion_px", "flow_cv", "feat_sim_min", "anchor_sim_min"]),
+        ("Experiment 6: temporal-variance guidance", e6,
+         ["run", "lambda", "n", "motion_px", "flow_cv", "feat_sim_min", "anchor_sim_min"]),
+        ("Experiment 7: verifier-gated best-of-N (held-out DINOv2)", e7,
+         ["run", "prompt", "n", "selected_seed", "dino_selected", "dino_mean", "dino_default_seed"]),
+        ("Experiment 8: chaining vs single-shot", e8,
+         ["run", "variant", "frames", "anchor_last", "anchor_min", "flow_cv", "seam_x", "dino"]),
+    ]
 
     print("== Experiment 1: prompt length vs generation time ==")
     print(_fmt_table(e1, ["run", "prompt", "words", "gen_time_s"]))
@@ -131,6 +189,11 @@ def main() -> None:
     if e4:
         print("== Experiment 4: prompt expansion ==")
         print(_fmt_table(e4, ["run", "variant", "words", "gen_time_s"]))
+
+    for title, rows, cols in NEW:
+        if rows:
+            print(f"== {title} ==")
+            print(_fmt_table(rows, cols))
 
     # model-identity summary, when present (2B run2 onward)
     print("== Model identity (where recorded) ==")

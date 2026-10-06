@@ -2,7 +2,7 @@
 # torch/torchvision are intentionally omitted: on Kaggle they ship with the image
 # (CUDA build); installing them here risks clobbering that build. Install both
 # separately if running locally (see requirements-dev.txt).
-diffusers>=0.32.0
+diffusers==0.40.0   # pinned: the interventions use pipe.prepare_latents + callbacks; tested on 0.40.0
 transformers>=4.44.0
 accelerate>=0.33.0
 huggingface_hub>=0.24.0

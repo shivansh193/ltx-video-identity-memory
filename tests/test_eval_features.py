@@ -55,3 +55,15 @@ def test_abrupt_content_swap_is_the_minimum_and_a_visible_dip():
     swap_pair_sims = [sims[2], sims[3]]
     other_pair_sims = [sims[0], sims[1], sims[4], sims[5]]
     assert max(swap_pair_sims) < min(other_pair_sims)
+
+
+def test_anchor_similarity_catches_slow_drift_that_adjacent_similarity_hides():
+    from ltx_baseline.eval_features import anchor_similarity_curve
+    # a colour that creeps away from the anchor in small steps: each neighbour pair looks alike
+    frames = [_solid((60 + 15 * i, 140 - 10 * i, 90 + 12 * i)) for i in range(10)]
+    anchor = frames[0]
+    drift = anchor_similarity_curve(frames, anchor)["per_frame_anchor_sim"]
+    adj = feature_consistency_score(frames)["per_step_feat_sim"]
+    assert drift[0] > 0.999                      # frame 0 == anchor
+    assert drift[-1] < drift[0]                   # similarity to the anchor decays...
+    assert min(adj) > drift[-1] - 1e-6 or min(adj) > 0.9   # ...while neighbours stay close
