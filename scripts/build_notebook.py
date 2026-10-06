@@ -1,25 +1,31 @@
-"""Assemble notebooks/ltxv_2b_distilled_baseline.ipynb from notebooks/cells/*.
+"""Assemble the Kaggle notebooks from cell files:
+  baseline  notebooks/ltxv_2b_distilled_baseline.ipynb  <- notebooks/cells/*
+  memory    notebooks/ltxv_memory_study.ipynb           <- notebooks/cells/{03,04,05,07} (shared) + notebooks/memory_cells/*
 
 Why a build step: the Kaggle notebook cannot `pip install` this private repo, and hand-copying
 code into cells is how notebook and tests drift apart. Instead cell 2 embeds the *actual
 source files* of the tested `ltx_baseline` package and writes them to disk, so `import
 ltx_baseline` in the notebook runs exactly the code the unit tests ran.
 
-    python scripts/build_notebook.py
+    python scripts/build_notebook.py            # builds both
+    python scripts/build_notebook.py memory     # one of them
 """
 from __future__ import annotations
 
 import pathlib
+import sys
 
 import nbformat as nbf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CELLS = ROOT / "notebooks" / "cells"
+MEMORY_CELLS = ROOT / "notebooks" / "memory_cells"
 OUT = ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb"
+MEMORY_OUT = ROOT / "notebooks" / "ltxv_memory_study.ipynb"
 
 PACKAGE_FILES = [
     "__init__.py", "metrics.py", "eval_features.py", "eval_dino.py", "evaluate.py", "prompt_expansion.py",
-    "interventions.py", "selection.py", "longvideo.py", "generate.py", "tiny.py",
+    "interventions.py", "selection.py", "longvideo.py", "generate.py", "tiny.py", "memory.py", "memory_eval.py",
 ]
 
 MANIFEST = [
@@ -62,6 +68,33 @@ MANIFEST = [
 ]
 
 
+# Memory study: setup/loading cells are SHARED with the baseline (one code path to the same loaded pipeline).
+MEMORY_MANIFEST = [
+    ("md", "m00_intro.md"),
+    ("md_inline", "## 1. Setup\n\nPackage bootstrap, dependencies, GPU check, optional Hugging Face login."),
+    ("bootstrap", None),
+    ("code", "03_deps.py"),
+    ("code", "04_gpu.py"),
+    ("code", "05_hf_auth.py"),
+    ("md_inline", "## 2. Configuration, model, helpers\n\n`SMOKE_TEST` swaps in a tiny random pipeline (validates the whole notebook on CPU); "
+                  "`QUICK` halves the real run. The condition pipeline shares every module with the loaded pipeline (no second copy in VRAM)."),
+    ("mcode", "m06_config.py"),
+    ("code", "07_load.py"),
+    ("mcode", "m08_helpers.py"),
+    ("md_inline", "## 3. D1 × D2 — where memory lives, and how strongly (drift-recovery probe)\n\nThe handoff frame is a *degraded* copy of the anchor; "
+                  "the memory token is the clean anchor. If the model uses out-of-window memory, the clip should drift back toward the anchor "
+                  "without freezing. Controls: no memory, and the pipeline's own conditioning-noise knob."),
+    ("mcode", "m10_probe.py"),
+    ("md_inline", "## 4. D3 — memory guidance\n\n`v = v_without + w·(v_with − v_without)`, a classifier-free-guidance-style amplifier on the memory tokens "
+                  "(training-free; one extra forward pass per step)."),
+    ("mcode", "m11_guidance.py"),
+    ("md_inline", "## 5. Long clips — chaining with memory vs a single pass (D6)\n\nReal drift this time: each segment is conditioned on the previous one."),
+    ("mcode", "m12_chains.py"),
+    ("md_inline", "## 6. Evaluation"),
+    ("mcode", "m13_eval.py"),
+]
+
+
 def bootstrap_cell() -> str:
     files = {name: (ROOT / "ltx_baseline" / name).read_text(encoding="utf-8").replace("\r\n", "\n") for name in PACKAGE_FILES}
     body = ",\n".join(f"    {name!r}: {src!r}" for name, src in files.items())
@@ -83,16 +116,23 @@ def bootstrap_cell() -> str:
     )
 
 
-def build() -> nbf.NotebookNode:
+def _read(path: pathlib.Path) -> str:
+    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def build(which: str = "baseline") -> nbf.NotebookNode:
+    manifest = MEMORY_MANIFEST if which == "memory" else MANIFEST
     nb = nbf.v4.new_notebook()
     cells = []
-    for kind, ref in MANIFEST:
+    for kind, ref in manifest:
         if kind == "md":
-            cells.append(nbf.v4.new_markdown_cell((CELLS / ref).read_text(encoding="utf-8")))
+            cells.append(nbf.v4.new_markdown_cell(_read((MEMORY_CELLS if which == "memory" else CELLS) / ref)))
         elif kind == "md_inline":
             cells.append(nbf.v4.new_markdown_cell(ref))
         elif kind == "code":
-            cells.append(nbf.v4.new_code_cell((CELLS / ref).read_text(encoding="utf-8")))
+            cells.append(nbf.v4.new_code_cell(_read(CELLS / ref)))
+        elif kind == "mcode":
+            cells.append(nbf.v4.new_code_cell(_read(MEMORY_CELLS / ref)))
         elif kind == "bootstrap":
             cells.append(nbf.v4.new_code_cell(bootstrap_cell()))
     nb["cells"] = cells
@@ -106,8 +146,10 @@ def build() -> nbf.NotebookNode:
 
 
 if __name__ == "__main__":
-    nb = build()
-    nbf.validate(nb)
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        nbf.write(nb, f)
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(nb.cells)} cells")
+    for which in sys.argv[1:] or ["baseline", "memory"]:
+        nb = build(which)
+        nbf.validate(nb)
+        out = MEMORY_OUT if which == "memory" else OUT
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            nbf.write(nb, f)
+        print(f"wrote {out.relative_to(ROOT)}: {len(nb.cells)} cells")

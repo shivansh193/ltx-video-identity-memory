@@ -10,6 +10,8 @@ Experiments on **LTX-Video** image-to-video: how consistent are generated clips,
 
 **Bigger GPU:** set `ACTIVE_MODEL` (`13b_distilled`, `13b_dev`, `ltx2_19b_distilled`, `ltx2_19b_dev`) — everything else follows. LTX-2 needs bf16-capable hardware and lots of RAM/VRAM (text encoder ≈ 45 GB on disk). The LTX-Video-specific interventions (Exp 5, 6, 8) are skipped on LTX-2.
 
+**Memory study (the focused project, Kaggle T4):** [`notebooks/ltxv_memory_study.ipynb`](notebooks/ltxv_memory_study.ipynb) — same drill (`SMOKE_TEST = True` first, ~2 min on CPU; then `False`; `QUICK = True` for a half-size run). Estimate ≈ 45–50 min on a T4 (never timed). Writes `memory_results.json` + `memory_outputs/` (clips, plots, blind A/B sheet).
+
 ## Experiments
 
 | # | What | Status |
@@ -23,14 +25,28 @@ Experiments on **LTX-Video** image-to-video: how consistent are generated clips,
 | 7 | **Motion-gated best-of-N** + held-out DINOv2 + blind human A/B sheet | unrun |
 | 8 | **Anchor-gated chaining** vs naive chaining vs single-shot | unrun |
 
+## Memory study (D1 · D2 · D3 · D6) — training-free memory for chained image-to-video
+
+LTX-Video's own condition pipeline can take extra conditioning tokens that sit **outside** the clip's time window, each with its own strength. We use that as a memory slot and ask five questions, with an evaluation built so a null result is visible:
+
+| | Question | How |
+|---|---|---|
+| D1 | Where should memory live? | placement sweep: `past` / `early` / `mid` / `end` / `future` |
+| D2 | How strongly? | strength sweep + age-decay policy for short-term memory |
+| D3 | Can we amplify it? | memory guidance `v = v_without + w·(v_with − v_without)` (extra forward pass) |
+| D6 | Memory vs a long single pass? | chained-with-memory vs one 289-frame clip, native vs time-axis-compressed positions |
+| eval | Does it help or just freeze the video? | drift-recovery probe, motion floor, ResNet + held-out DINOv2, paired per image, blind A/B sheet |
+
+Evidence level: the primitives and metrics are **tested against the real diffusers pipeline with tiny random weights** (CPU + fp16/offload on CUDA); the notebook runs end to end in smoke mode. **No real-weight result exists yet** — whether LTX-Video 2B actually uses out-of-window tokens is exactly what the probe measures. Caveat worth knowing: `frame_index=-1` is *not* "last frame" (there is no negative wrapping — it is a coordinate before the clip).
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `notebooks/cells/` | Source of truth for notebook cells (plain `.py` / `.md`). |
-| `scripts/build_notebook.py` | Builds the `.ipynb`, embedding the tested `ltx_baseline` package into cell 2 — notebook and tests cannot drift. **Run after editing `ltx_baseline/` or `notebooks/cells/`** (a test fails if you forget). |
-| `ltx_baseline/` | `metrics` (optical flow), `eval_features` (ResNet18 + anchor drift), `eval_dino` (held-out), `prompt_expansion`, `interventions` (low-pass conditioning, variance guidance), `selection` (motion-gated verifier, blind sheet), `longvideo` (gated chaining), `generate` (LTX-Video / LTX-2 adapter), `tiny` (random pipeline for tests/smoke). |
-| `tests/` | 68 tests. `test_notebook_smoke.py` runs every notebook cell end-to-end on a tiny pipeline; `test_gpu_offload.py` checks fp16 + CPU-offload on CUDA (skipped without a GPU). |
+| `notebooks/cells/`, `notebooks/memory_cells/` | Source of truth for the two notebooks' cells (plain `.py` / `.md`; the memory notebook reuses the shared setup/load cells). |
+| `scripts/build_notebook.py` | Builds both `.ipynb` files (`python scripts/build_notebook.py [baseline|memory]`), embedding the tested `ltx_baseline` package into cell 2 — notebook and tests cannot drift. **Run after editing `ltx_baseline/` or `notebooks/cells/`** (a test fails if you forget). |
+| `ltx_baseline/` | `metrics` (optical flow), `eval_features` (ResNet18 + anchor drift), `eval_dino` (held-out), `prompt_expansion`, `interventions` (low-pass conditioning, variance guidance), `selection` (motion-gated verifier, blind sheet), `longvideo` (gated chaining), `generate` (LTX-Video / LTX-2 adapter), `memory` (condition-pipeline memory tokens, strength policies, memory guidance), `memory_eval` (drift probe, recovery, motion retention, Pareto, paired summary), `tiny` (random pipeline for tests/smoke). |
+| `tests/` | 100 tests. `test_notebook_smoke.py` runs every notebook cell end-to-end on a tiny pipeline; `test_gpu_offload.py` / `test_gpu_memory.py` check fp16 + CPU-offload on CUDA (skipped without a GPU). |
 | `scripts/verify_*.py` | Offline (no weights downloaded) checks of checkpoint layout/key-mapping: `verify_hf_repo.py`, `verify_checkpoint_mapping.py` (LTX-Video single-file), `verify_ltx2_repo.py` (LTX-2). |
 | `scripts/compare_runs.py` | Cross-run tables from `results/`. |
 | `results/` | Archived `results.json` from real runs (run1 historical, run2 = baseline). |
@@ -41,7 +57,7 @@ Experiments on **LTX-Video** image-to-video: how consistent are generated clips,
 ```bash
 pip install -r requirements-dev.txt
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest tests/ -q        # ~2 min incl. the notebook smoke run
-python scripts/build_notebook.py                          # after changing ltx_baseline/ or notebooks/cells/
+python scripts/build_notebook.py                          # after changing ltx_baseline/, notebooks/cells/ or notebooks/memory_cells/
 python scripts/verify_ltx2_repo.py                        # offline LTX-2 load-path check
 ```
 (`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` only matters on machines with unrelated broken pytest plugins installed.)

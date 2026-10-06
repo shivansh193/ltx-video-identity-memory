@@ -15,21 +15,25 @@ import nbformat
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NB = ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb"
+NBS = {"baseline": ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb",
+       "memory": ROOT / "notebooks" / "ltxv_memory_study.ipynb"}
+NB = NBS["baseline"]
 
 
-def test_notebook_is_up_to_date_with_its_sources():
+@pytest.mark.parametrize("which", list(NBS))
+def test_notebook_is_up_to_date_with_its_sources(which):
     """The committed .ipynb must equal a fresh build (otherwise someone edited a cell file or the
     package and forgot `python scripts/build_notebook.py`)."""
     sys.path.insert(0, str(ROOT / "scripts"))
     import build_notebook
-    fresh = build_notebook.build()
-    committed = nbformat.read(NB, 4)
+    fresh = build_notebook.build(which)
+    committed = nbformat.read(NBS[which], 4)
     assert [c.source for c in fresh.cells] == [c.source for c in committed.cells]
 
 
-def test_every_code_cell_parses():
-    nb = nbformat.read(NB, 4)
+@pytest.mark.parametrize("which", list(NBS))
+def test_every_code_cell_parses(which):
+    nb = nbformat.read(NBS[which], 4)
     nbformat.validate(nb)
     for i, c in enumerate(nb.cells):
         if c.cell_type == "code":
@@ -74,3 +78,31 @@ def test_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     guided = [r for r in res["experiment_6_variance_guidance"] if r["lambda"] > 0]
     assert guided and all(r["guided_steps"] > 0 and not r["guidance_errors"] for r in guided)
     assert (tmp_path / "outputs_smoke" / "human_rating_sheet.csv").exists()
+
+
+@pytest.mark.slow
+def test_memory_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
+    runner = tmp_path / "run.py"
+    runner.write_text(RUNNER, encoding="utf-8")
+    env = {**__import__("os").environ, "PYTHONPATH": "", "PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg"}
+    p = subprocess.run([sys.executable, str(runner), str(NBS["memory"])], cwd=tmp_path, capture_output=True, text=True,
+                       env=env, timeout=1500)
+    tail = (p.stdout + "\n" + p.stderr)[-6000:]
+    assert "ALL_CELLS_OK" in p.stdout, tail
+
+    res = json.loads((tmp_path / "memory_results_smoke.json").read_text(encoding="utf-8"))
+    probe = res["probe"]
+    conds = {r["condition"] for r in probe}
+    assert "none" in conds and any(c.startswith("mem[") for c in conds), conds
+    assert any(c.startswith("none_noise") for c in conds), conds
+    # memory tokens really were added (not silently dropped) and every probe row has the evaluation fields
+    assert all(r["n_extra"] > 0 for r in probe if r["condition"].startswith("mem["))
+    assert all(r["n_extra"] == 0 for r in probe if r["condition"] == "none")
+    assert all({"res_recovery", "motion_retention", "res_anchor_late"} <= set(r) for r in probe)
+    # chains + single-pass control both ran and have identity curves
+    variants = {r["variant"] for r in res["chains"]}
+    assert {"none", "anchor", "single-pass x1.0"} <= variants, variants
+    assert all("res_curve" in r for r in res["chains"] if "error" not in r), tail
+    assert (tmp_path / "memory_outputs_smoke" / "human_rating_sheet.csv").exists() or not res["meta"]["probe_best"]
+    if res["meta"]["probe_best"] and res["meta"]["guided_best_w"] is not None:
+        assert res["guidance"] and all(r["guided_steps"] > 0 and not r["guidance_errors"] for r in res["guidance"]), res["guidance"]

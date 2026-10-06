@@ -24,6 +24,24 @@ def _load(model_name: str = DINO_MODEL):
     return _STATE[model_name]
 
 
+def _embed_dino(frames, model_name: str = DINO_MODEL, batch: int = 16):
+    proc, model, device = _load(model_name)
+    embs = []
+    for i in range(0, len(frames), batch):
+        chunk = [f.convert("RGB") for f in frames[i:i + batch]]
+        inputs = proc(images=chunk, return_tensors="pt").to(device)
+        with torch.no_grad():
+            out = model(**inputs)
+        embs.append(F.normalize(out.last_hidden_state[:, 0], dim=-1))
+    return torch.cat(embs)
+
+
+def dino_similarity_curve(frames, ref, model_name: str = DINO_MODEL) -> list[float]:
+    """cos(DINOv2(frame_t), DINOv2(ref)) for every frame -- similarity to ONE fixed reference."""
+    e = _embed_dino([ref, *frames], model_name)
+    return [round(float(x), 5) for x in (e[1:] * e[0:1]).sum(-1).cpu()]
+
+
 def dino_consistency_score(frames, model_name: str = DINO_MODEL, batch: int = 16) -> dict:
     proc, model, device = _load(model_name)
     embs = []

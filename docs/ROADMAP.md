@@ -34,6 +34,14 @@ Motivated by the run-1/2 findings: prompt length is free; the 2B model **freezes
 | — | **Anchor-similarity & DINOv2 metrics**; motion floor | VBench subject-consistency | consecutive-frame metrics can't see slow identity drift; anchor similarity can | TESTED |
 | — | **Notebook = tested package** (`scripts/build_notebook.py`), **`SMOKE_TEST`** mode, guard tests | — | the notebook embeds the exact files the unit tests run; `SMOKE_TEST=True` runs all 8 experiments on a tiny random pipeline in minutes — run it first on Kaggle | TESTED (`tests/test_notebook_smoke.py`) |
 
+### Memory study (added after choosing D1 / D2 / D3 / D6)
+Focus narrowed to **memory for chained image-to-video** (`ltxv_memory_study.ipynb`). Design: LTX-Video's `LTXConditionPipeline` accepts conditions at arbitrary `frame_index`; a single image at `frame_index != 0` becomes *extra tokens* with their own coordinates and per-token strength. Verified against diffusers 0.40.0 source and tests: coordinates = `frame_index / fps`, no negative wrapping (so `-12` is 12 frames *before* the clip and `N+12` after it), tokens are only denoised when `t/1000 < 1 - strength`, and `image_cond_noise_scale` (default 0.15) noises hard-conditioned latents every step. The pipeline's `frame_rate` argument only rescales those coordinates, which is what the D6 time-axis control uses.
+
+* **Probe**: handoff = degraded copy of the anchor; memory = the clean anchor. Recovery is normalised against the same image with no memory; a motion floor (70 % of baseline motion) rejects configurations that "recover" by freezing. A conditioning-noise sweep is the strongest simple alternative baseline.
+* **Not claimed**: that memory helps (unrun on real weights), that simulated drift equals real drift (chains use real drift for that reason), or novelty beyond the gap statement — StoryMem, FramePack and Context-as-Memory are related; ours is training-free and uses LTX's native tokens.
+* **Open risks**: out-of-window tokens may be ignored or harmful in 2B-distilled (a legitimate negative result); memory guidance costs +1 forward per step; 2 probe images / 1 chain image / 1 seed is a pilot, not a significance test.
+* Audio is deferred.
+
 ### Honest novelty statement
 We did **not** do a systematic literature search. What we can say: *to our knowledge* we did not find these specific adaptations evaluated on LTX-Video image-to-video, on a few-step distilled model, or combined as a "measure → select → intervene" loop with a motion-gated, held-out-validated verifier. That is a gap statement, not a novelty proof. The ideas themselves are borrowed; the contribution would be (a) the adaptations, (b) the motion-gate insight (a consistency verifier is gameable by frozen video), (c) identity-drift-vs-anchor as the long-video metric, and (d) whether any of it actually works — which is what the Kaggle run will tell us.
 
