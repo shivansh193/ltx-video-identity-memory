@@ -1,0 +1,4 @@
+pair,clip_A,clip_B,preferred,notes
+0,memory_outputs/ab_probe_astronaut_memory.mp4,memory_outputs/ab_probe_astronaut_none.mp4,,
+1,memory_outputs/ab_probe_highway_memory.mp4,memory_outputs/ab_probe_highway_none.mp4,,
+2,memory_outputs/ab_chain_astronaut_naive.mp4,memory_outputs/ab_chain_astronaut_best.mp4,,
