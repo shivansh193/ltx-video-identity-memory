@@ -111,15 +111,80 @@ def paired_summary(rows: list[dict], baseline: str, metric: str, margin: float =
 
 def choose_best(rows: list[dict], baseline: str, metric: str = "dino_recovery",
                 motion_floor: float = 0.7) -> tuple[str | None, dict]:
-    """Best non-baseline condition by mean `metric` over images among those retaining >= motion_floor
-    of the baseline's motion. Returns (name or None, per-condition table)."""
+    """Best non-baseline condition by mean `metric` over images among those that keep >= motion_floor
+    of the baseline's motion on EVERY image (a mean would let one image hide a failure -- the first
+    real run's `early@0.5` passed on the mean with astronaut at 0.59). Returns (name or None, table);
+    the table carries both the mean and the worst-image retention."""
     conds = {}
     for r in rows:
         conds.setdefault(r["condition"], []).append(r)
     table = {c: {"metric": float(np.mean([x[metric] for x in rs])),
-                 "retention": float(np.mean([x["motion_retention"] for x in rs]))}
+                 "retention": float(np.mean([x["motion_retention"] for x in rs])),
+                 "min_retention": float(np.min([x["motion_retention"] for x in rs]))}
              for c, rs in conds.items() if c != baseline}
-    ok = {c: v for c, v in table.items() if v["retention"] >= motion_floor}
+    ok = {c: v for c, v in table.items() if v["min_retention"] >= motion_floor}
     if not ok:
         return None, table
     return max(ok, key=lambda c: ok[c]["metric"]), table
+
+
+# ----------------------------------------------------------------------------------------------
+# Research-notebook evaluation: units, matched baselines, pre-registered decision rules.
+# A "unit" is one (image, seed) pair; rows carry unit id in r["image"] so the paired helpers above
+# work unchanged, plus r["img"] / r["seed"] for display.
+# ----------------------------------------------------------------------------------------------
+
+def finalize_rows(rows: list[dict], baseline_fn=None, with_dino: bool = True) -> str:
+    """Add res_recovery / dino_recovery / motion_retention to every row, each relative to ITS
+    unit's baseline row. `baseline_fn(row) -> condition name of the matching baseline` (default
+    'none'; the noise factorial passes a function that matches the conditioning-noise level).
+    Returns the metric to select on ('dino_recovery' if every row has it, else 'res_recovery')."""
+    baseline_fn = baseline_fn or (lambda r: "none")
+    base = {(r["image"], r["condition"]): r for r in rows}
+    for r in rows:
+        b = base.get((r["image"], baseline_fn(r)))
+        if b is None:
+            raise KeyError(f"no baseline row {baseline_fn(r)!r} for unit {r['image']!r}")
+        r["res_recovery"] = recovery(r["res_anchor_late"], b["res_anchor_late"])
+        r["motion_retention"] = motion_retention(r["motion"], b["motion"])
+        if with_dino and "dino_anchor_late" in r and "dino_anchor_late" in b:
+            r["dino_recovery"] = recovery(r["dino_anchor_late"], b["dino_anchor_late"])
+    return "dino_recovery" if with_dino and all("dino_recovery" in r for r in rows) else "res_recovery"
+
+
+def qualifying(rows: list[dict], condition: str, metric: str, floor: float = 0.7) -> dict:
+    """Does `condition` keep >= floor of baseline motion on EVERY unit? Also mean/min of `metric`."""
+    rs = [r for r in rows if r["condition"] == condition]
+    if not rs:
+        return {"n": 0, "ok": False, "mean": float("nan"), "min": float("nan"), "min_retention": float("nan")}
+    ret = [r["motion_retention"] for r in rs]
+    vals = [r[metric] for r in rs]
+    return {"n": len(rs), "ok": bool(min(ret) >= floor), "mean": float(np.mean(vals)), "min": float(np.min(vals)),
+            "min_retention": float(min(ret)), "mean_retention": float(np.mean(ret))}
+
+
+def paired_bootstrap_ci(deltas, n_boot: int = 2000, alpha: float = 0.10, seed: int = 0) -> tuple[float, float, float]:
+    """(mean, lo, hi) of paired deltas by percentile bootstrap over units. With < 3 units the interval
+    is meaningless, so (mean, nan, nan) is returned instead of a falsely tight one."""
+    d = np.asarray(list(deltas), dtype=float)
+    if d.size == 0:
+        return float("nan"), float("nan"), float("nan")
+    if d.size < 3:
+        return float(d.mean()), float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    means = rng.choice(d, size=(n_boot, d.size), replace=True).mean(axis=1)
+    return float(d.mean()), float(np.quantile(means, alpha / 2)), float(np.quantile(means, 1 - alpha / 2))
+
+
+def hypervolume(points: list[tuple[float, float]], ref: tuple[float, float]) -> float:
+    """2-D hypervolume (area dominated by the Pareto front above the reference point) when maximising
+    both coordinates -- a single number for 'how good is this method's whole identity/motion trade-off
+    curve', so methods with different operating points can be compared."""
+    pts = [p for p in points if p[0] > ref[0] and p[1] > ref[1]]
+    xs = sorted({p[0] for p in pts}, reverse=True)
+    area = 0.0
+    for k, x in enumerate(xs):
+        best_y = max(p[1] for p in pts if p[0] >= x)           # staircase height at this x
+        x_next = xs[k + 1] if k + 1 < len(xs) else ref[0]
+        area += (x - x_next) * (best_y - ref[1])
+    return float(area)

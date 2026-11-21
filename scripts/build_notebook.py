@@ -22,11 +22,16 @@ CELLS = ROOT / "notebooks" / "cells"
 MEMORY_CELLS = ROOT / "notebooks" / "memory_cells"
 OUT = ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb"
 MEMORY_OUT = ROOT / "notebooks" / "ltxv_memory_study.ipynb"
+RESEARCH_CELLS = ROOT / "notebooks" / "research_cells"
+RESEARCH_OUT = ROOT / "notebooks" / "ltxv_memory_research.ipynb"
 
 PACKAGE_FILES = [
     "__init__.py", "metrics.py", "eval_features.py", "eval_dino.py", "evaluate.py", "prompt_expansion.py",
     "interventions.py", "selection.py", "longvideo.py", "generate.py", "tiny.py", "memory.py", "memory_eval.py",
+    "memory_modulation.py", "memory_policy.py", "memory_hypotheses.py",
 ]
+
+OUTPUTS = {"baseline": OUT, "memory": MEMORY_OUT, "research": RESEARCH_OUT}
 
 MANIFEST = [
     ("md", "00_intro.md"),
@@ -95,6 +100,34 @@ MEMORY_MANIFEST = [
 ]
 
 
+# Research kit: same shared setup/load cells; memory-study config/helpers are reused and extended, not copied.
+RESEARCH_MANIFEST = [
+    ("rmd", "r00_intro.md"),
+    ("md_inline", "## 1. Setup\n\nPackage bootstrap, dependencies, GPU check, optional Hugging Face login."),
+    ("bootstrap", None),
+    ("code", "03_deps.py"),
+    ("code", "04_gpu.py"),
+    ("code", "05_hf_auth.py"),
+    ("md_inline", "## 2. Configuration, model, helpers\n\n`SMOKE_TEST` validates the whole notebook on a tiny random model; `QUICK` shrinks the real run; "
+                  "`RUN_PARTS` selects which of R1-R4 to run. The planned number of generations is printed before each part."),
+    ("mcode", "m06_config.py"),
+    ("rcode", "r06_research_config.py"),
+    ("code", "07_load.py"),
+    ("mcode", "m08_helpers.py"),
+    ("rcode", "r08_research_helpers.py"),
+    ("md_inline", "## 3. R1 - release schedule\n\nMemory is shown to the model only during part of the denoising steps. Hypothesis H1: early-only memory keeps identity without freezing the clip."),
+    ("rcode", "r10_release.py"),
+    ("md_inline", "## 4. R2 - two-knob memory guidance\n\nMemory's effect is split into a static (temporal-mean) and a dynamic part, each with its own weight. H2 / H3."),
+    ("rcode", "r11_split.py"),
+    ("md_inline", "## 5. R3 - memory x conditioning noise\n\nIs memory better than the pipeline's own noise knob at the same noise level? H4."),
+    ("rcode", "r12_noise.py"),
+    ("md_inline", "## 6. R4 - feedback-driven memory over chains\n\nHippocampal keyframe bank (ported from HippoVoice) with benefit-gated reinforcement, a drift-triggered controller, and a keep-everything control. H5."),
+    ("rcode", "r13_chains.py"),
+    ("md_inline", "## 7. Verdicts\n\nPre-registered rules (`ltx_baseline/memory_hypotheses.py`) turn the numbers into SUPPORTED / NOT SUPPORTED / INCONCLUSIVE."),
+    ("rcode", "r14_eval.py"),
+]
+
+
 def bootstrap_cell() -> str:
     files = {name: (ROOT / "ltx_baseline" / name).read_text(encoding="utf-8").replace("\r\n", "\n") for name in PACKAGE_FILES}
     body = ",\n".join(f"    {name!r}: {src!r}" for name, src in files.items())
@@ -121,18 +154,22 @@ def _read(path: pathlib.Path) -> str:
 
 
 def build(which: str = "baseline") -> nbf.NotebookNode:
-    manifest = MEMORY_MANIFEST if which == "memory" else MANIFEST
+    manifest = {"memory": MEMORY_MANIFEST, "research": RESEARCH_MANIFEST}.get(which, MANIFEST)
     nb = nbf.v4.new_notebook()
     cells = []
     for kind, ref in manifest:
         if kind == "md":
             cells.append(nbf.v4.new_markdown_cell(_read((MEMORY_CELLS if which == "memory" else CELLS) / ref)))
+        elif kind == "rmd":
+            cells.append(nbf.v4.new_markdown_cell(_read(RESEARCH_CELLS / ref)))
         elif kind == "md_inline":
             cells.append(nbf.v4.new_markdown_cell(ref))
         elif kind == "code":
             cells.append(nbf.v4.new_code_cell(_read(CELLS / ref)))
         elif kind == "mcode":
             cells.append(nbf.v4.new_code_cell(_read(MEMORY_CELLS / ref)))
+        elif kind == "rcode":
+            cells.append(nbf.v4.new_code_cell(_read(RESEARCH_CELLS / ref)))
         elif kind == "bootstrap":
             cells.append(nbf.v4.new_code_cell(bootstrap_cell()))
     nb["cells"] = cells
@@ -146,10 +183,10 @@ def build(which: str = "baseline") -> nbf.NotebookNode:
 
 
 if __name__ == "__main__":
-    for which in sys.argv[1:] or ["baseline", "memory"]:
+    for which in sys.argv[1:] or list(OUTPUTS):
         nb = build(which)
         nbf.validate(nb)
-        out = MEMORY_OUT if which == "memory" else OUT
+        out = OUTPUTS[which]
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             nbf.write(nb, f)
         print(f"wrote {out.relative_to(ROOT)}: {len(nb.cells)} cells")

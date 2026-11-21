@@ -12,6 +12,8 @@ Experiments on **LTX-Video** image-to-video: how consistent are generated clips,
 
 **Memory study (the focused project, Kaggle T4):** [`notebooks/ltxv_memory_study.ipynb`](notebooks/ltxv_memory_study.ipynb) — same drill (`SMOKE_TEST = True` first, ~2 min on CPU; then `False`; `QUICK = True` for a half-size run). Estimate ≈ 45–50 min on a T4 (never timed). Writes `memory_results.json` + `memory_outputs/` (clips, plots, blind A/B sheet).
 
+**Research kit (release schedule, two-knob guidance, hippocampal keyframe bank):** [`notebooks/ltxv_memory_research.ipynb`](notebooks/ltxv_memory_research.ipynb), plan and provenance in [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md). Five pre-registered hypotheses decide the verdicts. Built and tested, **not run on real weights**. `python scripts/kaggle_run.py push research --smoke` is a dry run; `--go` starts a Kaggle run.
+
 ## Experiments
 
 | # | What | Status |
@@ -43,10 +45,10 @@ Evidence level: the primitives and metrics are **tested against the real diffuse
 
 | Path | What |
 |---|---|
-| `notebooks/cells/`, `notebooks/memory_cells/` | Source of truth for the two notebooks' cells (plain `.py` / `.md`; the memory notebook reuses the shared setup/load cells). |
-| `scripts/build_notebook.py` | Builds both `.ipynb` files (`python scripts/build_notebook.py [baseline|memory]`), embedding the tested `ltx_baseline` package into cell 2 — notebook and tests cannot drift. **Run after editing `ltx_baseline/` or `notebooks/cells/`** (a test fails if you forget). |
-| `ltx_baseline/` | `metrics` (optical flow), `eval_features` (ResNet18 + anchor drift), `eval_dino` (held-out), `prompt_expansion`, `interventions` (low-pass conditioning, variance guidance), `selection` (motion-gated verifier, blind sheet), `longvideo` (gated chaining), `generate` (LTX-Video / LTX-2 adapter), `memory` (condition-pipeline memory tokens, strength policies, memory guidance), `memory_eval` (drift probe, recovery, motion retention, Pareto, paired summary), `tiny` (random pipeline for tests/smoke). |
-| `tests/` | 100 tests. `test_notebook_smoke.py` runs every notebook cell end-to-end on a tiny pipeline; `test_gpu_offload.py` / `test_gpu_memory.py` check fp16 + CPU-offload on CUDA (skipped without a GPU). |
+| `notebooks/cells/`, `memory_cells/`, `research_cells/` | Source of truth for the notebooks' cells (plain `.py` / `.md`; the memory notebook reuses the shared setup/load cells). |
+| `scripts/build_notebook.py` | Builds the three `.ipynb` files (`python scripts/build_notebook.py [baseline|memory|research]`), embedding the tested `ltx_baseline` package into cell 2 — notebook and tests cannot drift. **Run after editing `ltx_baseline/` or `notebooks/cells/`** (a test fails if you forget). |
+| `ltx_baseline/` | `metrics` (optical flow), `eval_features` (ResNet18 + anchor drift), `eval_dino` (held-out), `prompt_expansion`, `interventions` (low-pass conditioning, variance guidance), `selection` (motion-gated verifier, blind sheet), `longvideo` (gated chaining), `generate` (LTX-Video / LTX-2 adapter), `memory` (condition-pipeline memory tokens, strength policies, memory guidance), `memory_eval` (drift probe, recovery, motion retention, Pareto, hypervolume, bootstrap), `memory_modulation` (release schedule, static/dynamic split guidance), `memory_policy` (hippo keyframe bank, PI controller, chain runner), `memory_hypotheses` (pre-registered decision rules), `tiny` (random pipeline for tests/smoke). |
+| `tests/` | 146 tests. `test_notebook_smoke.py` runs every notebook cell end-to-end on a tiny pipeline; `test_gpu_offload.py` / `test_gpu_memory.py` check fp16 + CPU-offload on CUDA (skipped without a GPU). |
 | `scripts/verify_*.py` | Offline (no weights downloaded) checks of checkpoint layout/key-mapping: `verify_hf_repo.py`, `verify_checkpoint_mapping.py` (LTX-Video single-file), `verify_ltx2_repo.py` (LTX-2). |
 | `scripts/compare_runs.py` | Cross-run tables from `results/`. |
 | `results/` | Archived `results.json` from real runs (run1 historical, run2 = baseline). |

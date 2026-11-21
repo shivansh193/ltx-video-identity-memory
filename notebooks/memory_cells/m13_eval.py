@@ -83,7 +83,7 @@ if probe_best:
                else "weak or no evidence that memory tokens help here")
     print("->", verdict, "| caution: N images =", imp["n"], ", one seed; check the clips and the human sheet before believing it.")
 else:
-    print("no memory config kept the motion floor -> memory tokens did not help in this protocol (a legitimate negative result)")
+    print("no memory config kept the motion floor on every image -> memory tokens did not help in this protocol (a legitimate negative result)")
 
 results = {"meta": {"smoke": SMOKE_TEST, "quick": QUICK, "model": ACTIVE_MODEL, "steps": NUM_STEPS, "fps": FPS,
                     "resolution": f"{IMG_W}x{IMG_H}", "seed": SEED, "drift_level": DRIFT_LEVEL, "motion_floor": MOTION_FLOOR,

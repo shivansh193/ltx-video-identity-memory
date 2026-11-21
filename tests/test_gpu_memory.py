@@ -43,3 +43,18 @@ def test_memory_guidance_under_offload_fp16(gpu_cpipe, textured_image):
     assert len(frames) == FRAMES
     assert mg.stats["errors"] == [], mg.stats["errors"]
     assert mg.stats["guided_steps"] == STEPS
+
+
+def test_release_and_split_guidance_under_offload_fp16(gpu_cpipe, textured_image):
+    from ltx_baseline.memory import MemoryItem, extra_token_count
+    from ltx_baseline.memory_modulation import MemoryModulator, latent_token_shape
+    pipe, cpipe = gpu_cpipe
+    e = extra_token_count(pipe, 1, H, W)
+    shape = latent_token_shape(pipe, FRAMES, H, W)
+    items = [MemoryItem(textured_image, -12, 1.0)]
+    with MemoryModulator(cpipe, e, STEPS, window=(0.0, 0.5)) as rel:
+        assert len(_gen(pipe, cpipe, textured_image, items)) == FRAMES
+    assert rel.stats["errors"] == [] and rel.stats["trace"] == ["plain", "plain", "released", "released"]
+    with MemoryModulator(cpipe, e, STEPS, w_dc=2.0, w_ac=0.5, shape=shape) as split:
+        assert len(_gen(pipe, cpipe, textured_image, items)) == FRAMES
+    assert split.stats["errors"] == [] and set(split.stats["trace"]) == {"guided"}

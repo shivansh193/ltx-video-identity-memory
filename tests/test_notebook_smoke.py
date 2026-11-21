@@ -16,7 +16,8 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NBS = {"baseline": ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb",
-       "memory": ROOT / "notebooks" / "ltxv_memory_study.ipynb"}
+       "memory": ROOT / "notebooks" / "ltxv_memory_study.ipynb",
+       "research": ROOT / "notebooks" / "ltxv_memory_research.ipynb"}
 NB = NBS["baseline"]
 
 
@@ -106,3 +107,34 @@ def test_memory_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     assert (tmp_path / "memory_outputs_smoke" / "human_rating_sheet.csv").exists() or not res["meta"]["probe_best"]
     if res["meta"]["probe_best"] and res["meta"]["guided_best_w"] is not None:
         assert res["guidance"] and all(r["guided_steps"] > 0 and not r["guidance_errors"] for r in res["guidance"]), res["guidance"]
+
+
+@pytest.mark.slow
+def test_research_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
+    runner = tmp_path / "run.py"
+    runner.write_text(RUNNER, encoding="utf-8")
+    env = {**__import__("os").environ, "PYTHONPATH": "", "PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg"}
+    p = subprocess.run([sys.executable, str(runner), str(NBS["research"])], cwd=tmp_path, capture_output=True, text=True,
+                       env=env, timeout=1800)
+    tail = (p.stdout + "\n" + p.stderr)[-6000:]
+    assert "ALL_CELLS_OK" in p.stdout, tail
+
+    res = json.loads((tmp_path / "memory_research_results_smoke.json").read_text(encoding="utf-8"))
+    assert res["meta"]["units"] >= 3                                           # enough units for a hypothesis to be decidable
+    # R1: the release schedule really ran (not silently a no-op) and the trace shows which steps hid the memory
+    rel = [r for r in res["release"] if r.get("window") == [0.0, 0.5]]
+    assert rel and all(r["trace"] == ["plain", "released", "released"] or "released" in r["trace"] for r in rel), rel[:1]
+    assert all(not r.get("modulator_errors") for r in res["release"] + res["split"])
+    # R2: split guidance engaged on every guided row
+    guided = [r for r in res["split"] if (r["w_dc"], r["w_ac"]) != (1.0, 1.0)]
+    assert guided and all(set(r["trace"]) == {"guided"} for r in guided), guided[:1]
+    # R3: matched-noise baselines exist for every noise level
+    assert {r["condition"] for r in res["noise"] if not r["is_memory"]} == {f"none|n{n}" for n in (0.0, 0.15)}
+    # R4: every declared policy ran, the bank kept its anchor, the controller adapted
+    variants = {r["variant"] for r in res["chains"]}
+    assert {"naive", "anchor_fixed", "controller", "hippo", "keepall", "anchor_prev", "anchor_fixed+release50", "anchor_fixed+damp"} <= variants, variants
+    hippo = [r for r in res["chains"] if r["variant"] == "hippo"]
+    assert hippo and all(any(e["role"] == "anchor" for e in r["bank"]) for r in hippo)
+    # verdicts: all five hypotheses reported; a smoke run uses random weights, so no verdict may be trusted
+    assert [h["id"] for h in res["report"]] == ["H1", "H2", "H3", "H4", "H5"]
+    assert (tmp_path / "memory_research_REPORT_smoke.md").exists()

@@ -65,11 +65,11 @@ if RUN["probe"]:
         SELECT_METRIC = finalize(probe_rows)
         mem_rows = [r for r in probe_rows if r["condition"].startswith("mem[")]
         probe_best, table = choose_best(mem_rows, "none", SELECT_METRIC, MOTION_FLOOR)
-        probe_ranked = [c for c, v in sorted(table.items(), key=lambda kv: -kv[1]["metric"]) if v["retention"] >= MOTION_FLOOR]
+        probe_ranked = [c for c, v in sorted(table.items(), key=lambda kv: -kv[1]["metric"]) if v["min_retention"] >= MOTION_FLOOR]
     else:
         _, table = choose_best(mem_rows, "none", SELECT_METRIC, 0.0)
         probe_ranked = []
-        print("\nNO memory configuration kept >= %.0f%% of baseline motion -> memory did not help under this protocol." % (MOTION_FLOOR * 100))
+        print("\nNO memory configuration kept >= %.0f%% of baseline motion ON EVERY IMAGE -> memory did not help under this protocol." % (MOTION_FLOOR * 100))
 
     import pandas as pd
     df = pd.DataFrame(probe_rows)
