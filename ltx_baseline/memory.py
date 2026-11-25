@@ -99,7 +99,8 @@ def extra_token_count(pipe, n_items: int, height: int, width: int) -> int:
 
 def generate_with_memory(cpipe, handoff, items, prompt, *, width, height, num_frames, steps, guidance,
                          seed, device="cpu", fps=24, negative_prompt=None, image_cond_noise_scale=0.15,
-                         frame_rate_scale=1.0, max_sequence_length=None, generator=None, base_pipe=None):
+                         frame_rate_scale=1.0, max_sequence_length=None, generator=None, base_pipe=None,
+                         callback_on_step_end=None):
     """frame_rate_scale > 1 compresses the time axis of the positional encoding (the pipeline uses
     `frame_rate` only to turn frame indices into seconds) -- the D6 positional-interpolation lever."""
     kw = dict(conditions=build_conditions(handoff, items), prompt=prompt, width=width, height=height,
@@ -108,6 +109,8 @@ def generate_with_memory(cpipe, handoff, items, prompt, *, width, height, num_fr
               image_cond_noise_scale=image_cond_noise_scale, output_type="pil")
     if negative_prompt:
         kw["negative_prompt"] = negative_prompt
+    if callback_on_step_end is not None:
+        kw["callback_on_step_end"], kw["callback_on_step_end_tensor_inputs"] = callback_on_step_end, ["latents"]
     if max_sequence_length is not None:
         kw["max_sequence_length"] = max_sequence_length
     frames = cpipe(**kw).frames[0]

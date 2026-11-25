@@ -15,7 +15,14 @@ PROBE_P = placements(PROBE_N, PLACEMENT_OFFSET)
 SHAPE = latent_token_shape(pipe, PROBE_N, IMG_H, IMG_W)
 drifted = {img: simulate_drift(anchors[img], DRIFT_LEVEL) for img in RES_IMAGES}
 rows = {"release": [], "split": [], "noise": []}
-clip_store = {}                                     # (group, unit, condition) -> frames, for the A/B sheet
+clip_store = {}                                     # (group, unit, condition) -> path of the saved mp4, for the A/B sheet
+
+
+def copy_clip(src, name):
+    import shutil
+    dst = OUT_DIR / f"{name}.mp4"
+    shutil.copyfile(src, dst)
+    return str(dst)
 
 
 def uid(img, seed):
@@ -24,6 +31,27 @@ def uid(img, seed):
 
 def show(df):
     display(df) if "display" in globals() else print(df.to_string())
+
+
+def _progress(group, unit, cname, secs):
+    """One log line per clip (time, RAM, GPU) and a partial-results dump, so a crash still leaves evidence."""
+    try:
+        import os as _os
+        import psutil as _ps
+        ram = f"{_ps.Process(_os.getpid()).memory_info().rss / 1e9:.1f}GB"
+    except Exception:
+        ram = "n/a"
+    gpu = f"{torch.cuda.max_memory_allocated() / 1e9:.1f}GB" if torch.cuda.is_available() else "n/a"
+    print(f"[{group}] {unit} {cname}: {secs:.0f}s  rss={ram}  gpu_peak={gpu}", flush=True)
+    try:
+        import json as _json
+        import os as _os
+        if _os.path.isdir("/kaggle/working"):
+            slim = {g: [{k: v for k, v in r.items() if not isinstance(v, list) or len(v) < 8} for r in rs] for g, rs in rows.items()}
+            with open("/kaggle/working/partial_rows.json", "w", encoding="utf-8") as fh:
+                _json.dump(slim, fh, default=str)
+    except Exception:
+        pass
 
 
 def run_cell(group, img, seed, cname, items, *, noise=DEFAULT_COND_NOISE, window=None, w_dc=1.0, w_ac=1.0, meta=None):
@@ -47,7 +75,9 @@ def run_cell(group, img, seed, cname, items, *, noise=DEFAULT_COND_NOISE, window
     if mod is not None:
         m["trace"], m["modulator_errors"] = mod.stats["trace"], mod.stats["errors"][:2]
     rows[group].append(m)
-    clip_store[(group, unit, cname)] = frames
+    clip_store[(group, unit, cname)] = save_clip(frames, f"clip_{len(clip_store):04d}")      # on disk, not in RAM
+    del frames
+    _progress(group, unit, cname, secs)
 
 
 def mem_items(img, pos, strength):

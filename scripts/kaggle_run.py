@@ -25,8 +25,10 @@ import nbformat
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NOTEBOOKS = {"baseline": "ltxv_2b_distilled_baseline.ipynb", "memory": "ltxv_memory_study.ipynb",
-             "research": "ltxv_memory_research.ipynb"}
-PARTS = {"release", "split", "noise", "chains"}
+             "research": "ltxv_memory_research.ipynb", "avatar": "ltxv_avatar.ipynb"}
+PARTS = {"release", "split", "noise", "chains"}                 # research
+AVATAR_PARTS = {"clips", "chains", "facemem"}
+ALL_PARTS = {"research": PARTS, "avatar": AVATAR_PARTS}
 
 
 def kaggle_user() -> str:
@@ -38,9 +40,9 @@ def kaggle_user() -> str:
 
 
 def slug_for(nb: str, parts, smoke: bool, quick: bool) -> str:
-    base = {"baseline": "ltxv-baseline", "memory": "ltxv-memory-study", "research": "ltxv-memory-research"}[nb]
+    base = {"baseline": "ltxv-baseline", "memory": "ltxv-memory-study", "research": "ltxv-memory-research", "avatar": "ltxv-avatar"}[nb]
     tag = "-smoke" if smoke else "-quick" if quick else ""
-    if parts and set(parts) != PARTS:
+    if parts and set(parts) != ALL_PARTS.get(nb, set()):
         tag += "-" + "-".join(sorted(parts))
     return base + tag
 
@@ -54,13 +56,13 @@ def build_folder(nb: str, parts, smoke: bool, quick: bool, slug: str, user: str)
     if quick:
         lines.append("QUICK = True")
     if parts:
-        bad = set(parts) - PARTS
-        if bad or nb != "research":
-            raise SystemExit(f"--parts only applies to the research notebook and must be among {sorted(PARTS)}")
+        allowed = ALL_PARTS.get(nb)
+        if allowed is None or set(parts) - allowed:
+            raise SystemExit(f"--parts only applies to the research or avatar notebook; for {nb} it must be among {sorted(allowed or [])}")
         lines.append(f"RUN_PARTS = {sorted(parts)!r}")
-    if lines:
-        header = "# injected by scripts/kaggle_run.py -- the notebook reads these switches from globals\n" + "\n".join(lines) + "\n"
-        src.cells.insert(0, nbformat.v4.new_code_cell(header))
+    diag = (ROOT / "scripts" / "kaggle_diag_header.py").read_text(encoding="utf-8")
+    header = "# injected by scripts/kaggle_run.py -- the notebook reads these switches from globals\n" + "\n".join(lines) + "\n\n" + diag
+    src.cells.insert(0, nbformat.v4.new_code_cell(header))
     code_file = NOTEBOOKS[nb]
     nbformat.write(src, folder / code_file)
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": code_file, "language": "python", "kernel_type": "notebook",
@@ -76,7 +78,7 @@ def main() -> int:
     ap.add_argument("notebook", choices=sorted(NOTEBOOKS))
     ap.add_argument("--smoke", action="store_true", help="SMOKE_TEST = True (tiny random model; validates the notebook on Kaggle)")
     ap.add_argument("--quick", action="store_true", help="QUICK = True (roughly half-size run)")
-    ap.add_argument("--parts", nargs="+", help="research only: any of " + " ".join(sorted(PARTS)))
+    ap.add_argument("--parts", nargs="+", help="research: any of " + " ".join(sorted(PARTS)) + " | avatar: any of " + " ".join(sorted(AVATAR_PARTS)))
     ap.add_argument("--go", action="store_true", help="really push (starts a Kaggle run). Without it nothing leaves this machine.")
     a = ap.parse_args()
     if a.smoke and a.quick:

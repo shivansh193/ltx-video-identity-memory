@@ -1,0 +1,82 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 18 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['facemem'] | images: ['portrait', 'cat'] | seeds: [42, 123] | chain images: ['portrait', 'cat']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 186.6s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+avatar anchors: {'cat': (512, 320), 'portrait': (512, 320)}
+clips skipped (not in RUN_PARTS)
+chains skipped (not in RUN_PARTS)
+face box [117, 7, 330, 220] (28% of the frame); everything else is pasted back to frame 0
+[face clips] planned generations: 20  (~8 min at ~25s each; estimate, never timed)
+[face clips] portrait#s42 base: face identity 0.768 motion 0.060: 40s  rss=22.1GB  gpu_peak=14.4GB
+[face clips] portrait#s42 past1.0: face identity 0.671 motion 0.118: 26s  rss=23.9GB  gpu_peak=14.4GB
+[face clips] portrait#s42 past0.5: face identity 0.635 motion 0.119: 26s  rss=24.1GB  gpu_peak=14.4GB
+[face clips] portrait#s42 early1.0: face identity 0.680 motion 0.114: 25s  rss=24.1GB  gpu_peak=14.4GB
+[face clips] portrait#s42 early0.5: face identity 0.773 motion 0.084: 25s  rss=24.2GB  gpu_peak=14.4GB
+[face clips] portrait#s123 base: face identity 0.836 motion 0.068: 25s  rss=24.4GB  gpu_peak=14.4GB
+[face clips] portrait#s123 past1.0: face identity 0.844 motion 0.058: 25s  rss=24.2GB  gpu_peak=14.4GB
+[face clips] portrait#s123 past0.5: face identity 0.848 motion 0.056: 25s  rss=24.2GB  gpu_peak=14.4GB
+[face clips] portrait#s123 early1.0: face identity 0.866 motion 0.050: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s123 early0.5: face identity 0.857 motion 0.053: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s7 base: face identity 0.846 motion 0.047: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s7 past1.0: face identity 0.871 motion 0.028: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s7 past0.5: face identity 0.899 motion 0.025: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s7 early1.0: face identity 0.906 motion 0.018: 26s  rss=24.4GB  gpu_peak=14.4GB
+[face clips] portrait#s7 early0.5: face identity 0.884 motion 0.044: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s2024 base: face identity 0.790 motion 0.067: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s2024 past1.0: face identity 0.777 motion 0.058: 25s  rss=24.3GB  gpu_peak=14.4GB
+[face clips] portrait#s2024 past0.5: face identity 0.725 motion 0.066: 25s  rss=24.4GB  gpu_peak=14.4GB
+[face clips] portrait#s2024 early1.0: face identity 0.825 motion 0.041: 25s  rss=24.4GB  gpu_peak=14.4GB
+[face clips] portrait#s2024 early0.5: face identity 0.794 motion 0.061: 25s  rss=24.4GB  gpu_peak=14.4GB
+          face_late  face_min  face_motion  bg_drift_mean
+variant                                                  
+base          0.810     0.772        0.061          0.001
+past1.0       0.791     0.747        0.065          0.001
+past0.5       0.777     0.754        0.066          0.001
+early1.0      0.820     0.803        0.056          0.001
+early0.5      0.827     0.805        0.061          0.001
+[face chains] planned generations: 24  (~11 min at ~28s each; estimate, never timed)
+[face chains] portrait#c0 base: face identity (late) 0.628 motion 0.101: 95s  rss=24.8GB  gpu_peak=14.4GB
+[face chains] portrait#c0 past1.0: face identity (late) 0.748 motion 0.089: 97s  rss=24.7GB  gpu_peak=14.4GB
+[face chains] portrait#c0 early1.0: face identity (late) 0.789 motion 0.116: 96s  rss=24.7GB  gpu_peak=14.4GB
+[face chains] portrait#c100 base: face identity (late) 0.475 motion 0.107: 94s  rss=24.7GB  gpu_peak=14.4GB
+[face chains] portrait#c100 past1.0: face identity (late) 0.617 motion 0.078: 96s  rss=24.6GB  gpu_peak=14.4GB
+[face chains] portrait#c100 early1.0: face identity (late) 0.669 motion 0.119: 96s  rss=24.6GB  gpu_peak=14.4GB
+          face_last  face_min  face_motion  bg_drift_mean
+variant                                                  
+base          0.552     0.487        0.104          0.002
+past1.0       0.682     0.494        0.083          0.001
+early1.0      0.729     0.522        0.118          0.001
+=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===
+A1  INCONCLUSIVE   Pinning the background during denoising beats pasting it back afterwards
+      only 0 unit(s) < 3
+A2  INCONCLUSIVE   Only the required pixels change, and the motion inside them survives
+      only 0 unit(s) < 3
+A3  INCONCLUSIVE   Avatar chaining beats naive chaining on identity at matched motion, with a held background
+      only 0 chain unit(s) < 2
+B1  NOT SUPPORTED  Memory tokens fix the face identity once the problem is confined to the face
+      early0.5: 1/4 units pass, face identity +0.017, face motion x1.01; early1.0: 1/4 units pass, face identity +0.010, face motion x0.91; past0.5: 0/4 units pass, face identity -0.033, face motion x1.08; past1.0: 0/4 units pass, face identity -0.019, face motion x1.07  [4 variants tried, no multiple-comparison correction]
+B2  SUPPORTED      Memory tokens stop the face identity drifting along a chain
+      early1.0: 2/2 units pass, face identity +0.177, face motion x1.13; past1.0: 2/2 units pass, face identity +0.131, face motion x0.80
+
+Caution: clip units = 0, chain units = 0, face-memory units = 4 (chains 2; ONE identity, seeds are not people) -- a pilot. Look at the clips before believing any verdict.
+
+blind A/B sheet: memory_outputs/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.
+
+wrote avatar_results.json and avatar_REPORT.md

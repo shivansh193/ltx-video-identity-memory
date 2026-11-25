@@ -1,0 +1,4 @@
+0: face clip portrait#s123: past1.0 memory vs no memory
+1: face clip portrait#s2024: past1.0 memory vs no memory
+2: face chain portrait#c0: past1.0 memory vs no memory
+3: face chain portrait#c100: past1.0 memory vs no memory

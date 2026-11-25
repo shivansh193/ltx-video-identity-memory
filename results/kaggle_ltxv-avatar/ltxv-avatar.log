@@ -1,0 +1,138 @@
+[{"stream_name":"stderr","time":12.010812195,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.010867958,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.010873057,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.010875916,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.768138321,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.768181637,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.768185733,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.76818882,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.177656516,"data":"diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt\n"}
+,{"stream_name":"stdout","time":14.254875737,"data":"ltx_baseline written: 18 modules\n"}
+,{"stream_name":"stdout","time":45.504552858,"data":"dependencies installed\n"}
+,{"stream_name":"stdout","time":45.78681148,"data":"CUDA available : True\n"}
+,{"stream_name":"stdout","time":46.091099652,"data":"GPU            : Tesla T4  (compute 7.5)\n"}
+,{"stream_name":"stdout","time":46.091129569,"data":"VRAM           : 14.56 GiB total, 14.46 GiB free\n"}
+,{"stream_name":"stdout","time":46.091135728,"data":"bf16 supported : True   (T4 is Turing: no native bf16 -\u003e use fp16 / LTX-Video 2B there)\n"}
+,{"stream_name":"stdout","time":46.455212787,"data":"Hugging Face: no HF_TOKEN -\u003e anonymous access (fine, just slower)\n"}
+,{"stream_name":"stdout","time":47.31743537,"data":"model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False\n"}
+,{"stream_name":"stdout","time":47.317462298,"data":"probe segment: 49 frames | chain: 4 x 73 frames = 289 total\n"}
+,{"stream_name":"stdout","time":47.336605277,"data":"parts: ['chains', 'clips'] | images: ['portrait', 'cat'] | seeds: [42, 123] | chain images: ['portrait', 'cat']\n"}
+,{"stream_name":"stdout","time":80.404181924,"data":"loading T5 text encoder + tokenizer ...\n"}
+,{"stream_name":"stderr","time":80.453282349,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":80.453304302,"data":"\n"}
+,{"stream_name":"stderr","time":80.45330981,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":80.454271974,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":80.45428974,"data":"\n"}
+,{"stream_name":"stderr","time":80.454295084,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":205.631222584,"data":"loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors\n"}
+,{"stream_name":"stderr","time":249.141610409,"data":"There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":249.141730521,"data":"\n"}
+,{"stream_name":"stderr","time":249.141736607,"data":"There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":250.866095014,"data":"There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":250.866122567,"data":"\n"}
+,{"stream_name":"stderr","time":250.866127074,"data":"There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stdout","time":250.96736389,"data":"loaded in 203.6s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video\n"}
+,{"stream_name":"stdout","time":250.967387786,"data":"transformer: 1.923 B params -\u003e OK\n"}
+,{"stream_name":"stdout","time":250.96739258,"data":"generator device: cuda | execution device: cuda:0\n"}
+,{"stream_name":"stdout","time":252.765698682,"data":"anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline\n"}
+,{"stream_name":"stdout","time":253.618579122,"data":"avatar anchors: {'cat': (512, 320), 'portrait': (512, 320)}\n"}
+,{"stream_name":"stdout","time":265.78645724,"data":"[clips] planned generations: 12  (~8 min at ~40s each; estimate, never timed)\n"}
+,{"stream_name":"stdout","time":306.727540021,"data":"[clips] portrait#s42 plain: 41s  rss=22.0GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":307.706732162,"data":"   change mask: 51.6% of the frame\n"}
+,{"stream_name":"stdout","time":339.378625538,"data":"[clips] portrait#s42 pin: 26s  rss=23.9GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":372.071670975,"data":"[clips] portrait#s42 face_pin: 26s  rss=25.9GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":416.923896342,"data":"[clips] cat#s42 plain: 26s  rss=26.4GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":417.723128863,"data":"   change mask: 90.2% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":448.443260718,"data":"[clips] cat#s42 pin: 25s  rss=26.7GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":488.828584956,"data":"[clips] portrait#s123 plain: 26s  rss=26.6GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":489.610528088,"data":"   change mask: 42.4% of the frame\n"}
+,{"stream_name":"stdout","time":520.26325198,"data":"[clips] portrait#s123 pin: 25s  rss=26.8GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":550.795523046,"data":"[clips] portrait#s123 face_pin: 24s  rss=26.9GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":594.262130213,"data":"[clips] cat#s123 plain: 26s  rss=26.5GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":595.07931658,"data":"   change mask: 99.7% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":625.32805211,"data":"[clips] cat#s123 pin: 24s  rss=26.7GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":640.321405798,"data":"            image    variant  bg_drift_mean  bg_drift_end  changed_frac  region_motion  seam_ratio  mask_area  dino_late\n"}
+,{"stream_name":"stdout","time":640.321447796,"data":"0    portrait#s42      plain          4.891         5.196         0.376          0.054       1.019      0.516      0.917\n"}
+,{"stream_name":"stdout","time":640.321453255,"data":"1    portrait#s42  composite          0.000         0.000         0.344          0.054       1.030      0.516      0.919\n"}
+,{"stream_name":"stdout","time":640.321456732,"data":"2    portrait#s42   pin_only          4.513         4.822         0.376          0.053       1.016      0.516      0.915\n"}
+,{"stream_name":"stdout","time":640.321460204,"data":"3    portrait#s42        pin          0.000         0.000         0.341          0.053       1.029      0.516      0.917\n"}
+,{"stream_name":"stdout","time":640.321463566,"data":"4    portrait#s42   face_pin          0.001         0.002         0.143          0.036       1.069      0.282      0.950\n"}
+,{"stream_name":"stdout","time":640.321466999,"data":"5         cat#s42      plain          3.658         4.657         0.679          0.151       1.086      0.902      0.872\n"}
+,{"stream_name":"stdout","time":640.321471324,"data":"6         cat#s42  composite          0.000         0.000         0.677          0.151       1.119      0.902      0.872\n"}
+,{"stream_name":"stdout","time":640.32147522,"data":"7         cat#s42   pin_only          3.669         4.493         0.678          0.150       1.102      0.902      0.868\n"}
+,{"stream_name":"stdout","time":640.321479684,"data":"8         cat#s42        pin          0.000         0.000         0.676          0.149       1.127      0.902      0.868\n"}
+,{"stream_name":"stdout","time":640.321482912,"data":"9   portrait#s123      plain          4.858         5.191         0.336          0.076       1.023      0.424      0.922\n"}
+,{"stream_name":"stdout","time":640.3214865,"data":"10  portrait#s123  composite          0.000         0.000         0.301          0.076       1.063      0.424      0.928\n"}
+,{"stream_name":"stdout","time":640.32148979,"data":"11  portrait#s123   pin_only          4.320         4.462         0.336          0.077       1.019      0.424      0.930\n"}
+,{"stream_name":"stdout","time":640.321493239,"data":"12  portrait#s123        pin          0.000         0.000         0.299          0.077       1.062      0.424      0.935\n"}
+,{"stream_name":"stdout","time":640.321496654,"data":"13  portrait#s123   face_pin          0.001         0.000         0.143          0.041       0.976      0.282      0.967\n"}
+,{"stream_name":"stdout","time":640.321500611,"data":"14       cat#s123      plain          3.255         3.333         0.884          0.298       1.139      0.997      0.845\n"}
+,{"stream_name":"stdout","time":640.321505716,"data":"15       cat#s123  composite          0.000         0.000         0.884          0.298       1.475      0.997      0.845\n"}
+,{"stream_name":"stdout","time":640.321509068,"data":"16       cat#s123   pin_only          3.255         3.333         0.884          0.298       1.139      0.997      0.845\n"}
+,{"stream_name":"stdout","time":640.321512414,"data":"17       cat#s123        pin          0.000         0.000         0.884          0.298       1.475      0.997      0.845\n"}
+,{"stream_name":"stdout","time":640.321515781,"data":"\n"}
+,{"stream_name":"stdout","time":640.321518837,"data":"means over units:\n"}
+,{"stream_name":"stdout","time":640.321522316,"data":"           bg_drift_mean  changed_frac  dino_late  region_motion  seam_ratio\n"}
+,{"stream_name":"stdout","time":640.321525596,"data":"variant                                                                     \n"}
+,{"stream_name":"stdout","time":640.321529119,"data":"composite          0.000         0.552      0.891          0.145       1.172\n"}
+,{"stream_name":"stdout","time":640.321532341,"data":"face_pin           0.001         0.143      0.958          0.039       1.022\n"}
+,{"stream_name":"stdout","time":640.321541943,"data":"pin                0.000         0.550      0.891          0.144       1.174\n"}
+,{"stream_name":"stdout","time":640.321546389,"data":"pin_only           3.939         0.569      0.889          0.144       1.069\n"}
+,{"stream_name":"stdout","time":640.321550719,"data":"plain              4.166         0.569      0.889          0.145       1.067\n"}
+,{"stream_name":"stdout","time":640.665816146,"data":"[chains] planned generations: 32  (~15 min at ~28s each; estimate, never timed)\n"}
+,{"stream_name":"stdout","time":740.343203631,"data":"[chains] portrait naive (289 frames): 99s  rss=26.6GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":842.385994851,"data":"[chains] portrait avatar_composite (289 frames): 98s  rss=27.1GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1065.422680007,"data":"[chains] portrait avatar_pin (289 frames): 196s  rss=27.7GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1065.610932199,"data":"   [portrait] chain region (union of every segment mask): 64.0% of the frame\n"}
+,{"stream_name":"stdout","time":1080.208659594,"data":"[portrait] naive             identity(last) 0.747 | region motion 0.07 | bg drift end 52.73\n"}
+,{"stream_name":"stdout","time":1095.060081416,"data":"[portrait] avatar_composite  identity(last) 0.762 | region motion 0.07 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1109.686051972,"data":"[portrait] avatar_pin        identity(last) 0.702 | region motion 0.06 | bg drift end 0.01\n"}
+,{"stream_name":"stdout","time":1210.055988881,"data":"[chains] cat naive (289 frames): 99s  rss=27.8GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1312.346978225,"data":"[chains] cat avatar_composite (289 frames): 98s  rss=27.8GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1535.959095487,"data":"[chains] cat avatar_pin (289 frames): 197s  rss=28.2GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1536.147840567,"data":"   [cat] chain region (union of every segment mask): 99.7% of the frame\n"}
+,{"stream_name":"stdout","time":1550.668760112,"data":"[cat] naive             identity(last) 0.640 | region motion 0.17 | bg drift end 22.09\n"}
+,{"stream_name":"stdout","time":1565.271669179,"data":"[cat] avatar_composite  identity(last) 0.652 | region motion 0.20 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1580.021358721,"data":"[cat] avatar_pin        identity(last) 0.656 | region motion 0.19 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1580.295962391,"data":"=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===\n"}
+,{"stream_name":"stdout","time":1580.295992317,"data":"A1  NOT SUPPORTED  Pinning the background during denoising beats pasting it back afterwards\n"}
+,{"stream_name":"stdout","time":1580.295998526,"data":"      seam excess cut on 0/3 units (mean paste 1.22 -\u003e pin 1.22); worst-unit region motion vs paste 0.98\n"}
+,{"stream_name":"stdout","time":1580.296003523,"data":"A2  NOT SUPPORTED  Only the required pixels change, and the motion inside them survives\n"}
+,{"stream_name":"stdout","time":1580.296008088,"data":"      changed pixels x0.95 of the unconstrained clip (\u003c= 0.5x on 0/4); worst-unit background drift 0.00; worst-unit region motion kept 0.98\n"}
+,{"stream_name":"stdout","time":1580.296012719,"data":"A3  NOT SUPPORTED  Avatar chaining beats naive chaining on identity at matched motion, with a held background\n"}
+,{"stream_name":"stdout","time":1580.296017158,"data":"      avatar_composite: 0/2 units pass, gain +0.013, region motion x1.12, bg drift x0.00; avatar_pin: 0/2 units pass, gain -0.015, region motion x1.02, bg drift x0.00\n"}
+,{"stream_name":"stdout","time":1580.296021689,"data":"\n"}
+,{"stream_name":"stdout","time":1580.296043418,"data":"Caution: clip units = 4, chain units = 2 -- a pilot. Look at the clips before believing any verdict.\n"}
+,{"stream_name":"stdout","time":1580.296046158,"data":"\n"}
+,{"stream_name":"stdout","time":1580.296048356,"data":"clip means per variant:\n"}
+,{"stream_name":"stdout","time":1580.296050627,"data":"           bg_drift_mean  changed_frac  region_motion  seam_ratio  dino_late  mask_area\n"}
+,{"stream_name":"stdout","time":1580.296052987,"data":"variant                                                                                \n"}
+,{"stream_name":"stdout","time":1580.296055442,"data":"plain              4.166         0.569          0.145       1.067      0.889      0.710\n"}
+,{"stream_name":"stdout","time":1580.296058924,"data":"composite          0.000         0.552          0.145       1.172      0.891      0.710\n"}
+,{"stream_name":"stdout","time":1580.296079828,"data":"pin_only           3.939         0.569          0.144       1.069      0.889      0.710\n"}
+,{"stream_name":"stdout","time":1580.296083606,"data":"pin                0.000         0.550          0.144       1.174      0.891      0.710\n"}
+,{"stream_name":"stdout","time":1580.296087563,"data":"face_pin           0.001         0.143          0.039       1.022      0.958      0.282\n"}
+,{"stream_name":"stdout","time":1580.296091525,"data":"worst-unit region-motion kept vs plain, per variant:\n"}
+,{"stream_name":"stdout","time":1580.296095475,"data":"           worst_unit_keep\n"}
+,{"stream_name":"stdout","time":1580.296099285,"data":"variant                   \n"}
+,{"stream_name":"stdout","time":1580.296102586,"data":"plain                1.000\n"}
+,{"stream_name":"stdout","time":1580.296105772,"data":"composite            0.996\n"}
+,{"stream_name":"stdout","time":1580.296108903,"data":"pin_only             0.981\n"}
+,{"stream_name":"stdout","time":1580.296112134,"data":"pin                  0.978\n"}
+,{"stream_name":"stdout","time":1580.296115288,"data":"face_pin             0.539\n"}
+,{"stream_name":"stdout","time":1583.856461189,"data":"\n"}
+,{"stream_name":"stdout","time":1583.856488422,"data":"blind A/B sheet: memory_outputs/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.\n"}
+,{"stream_name":"stdout","time":1583.85649409,"data":"\n"}
+,{"stream_name":"stdout","time":1583.856497973,"data":"wrote avatar_results.json and avatar_REPORT.md\n"}
+,{"stream_name":"stderr","time":1592.820209906,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1592.820242513,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1593.311859548,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1593.311903965,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1596.938723133,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1597.082850103,"data":"[NbConvertApp] Writing 2020110 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1599.567259775,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1601.022296884,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1601.022331803,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1601.022967064,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1601.023309629,"data":"[NbConvertApp] Writing 895548 bytes to __results__.html\n"}
+]

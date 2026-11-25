@@ -1,0 +1,276 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 16 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['release', 'split'] | seeds: [42, 123] | images: ['astronaut', 'highway', 'penguin']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 190.7s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+[R1 release] planned generations: 96  (~40 min at ~25s each; estimate, never timed)
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+  0%|          | 0.00/44.7M [00:00<?, ?B/s] 20%|█▉        | 8.75M/44.7M [00:00<00:00, 91.7MB/s] 64%|██████▍   | 28.8M/44.7M [00:00<00:00, 161MB/s] 100%|██████████| 44.7M/44.7M [00:00<00:00, 162MB/s]
+[release] astronaut#s42 none: 42s  rss=22.0GB  gpu_peak=14.3GB
+[release] astronaut#s42 early@1.0|win0.00-1.00: 25s  rss=23.8GB  gpu_peak=14.4GB
+[release] astronaut#s42 early@1.0|win0.00-0.25: 24s  rss=23.9GB  gpu_peak=14.4GB
+[release] astronaut#s42 early@1.0|win0.00-0.50: 24s  rss=24.0GB  gpu_peak=14.4GB
+[release] astronaut#s42 early@1.0|win0.00-0.75: 23s  rss=24.0GB  gpu_peak=14.4GB
+[release] astronaut#s42 early@1.0|win0.50-1.00: 23s  rss=24.1GB  gpu_peak=14.4GB
+[release] astronaut#s42 past@1.0|win0.00-1.00: 23s  rss=24.2GB  gpu_peak=14.4GB
+[release] astronaut#s42 past@1.0|win0.00-0.25: 23s  rss=24.3GB  gpu_peak=14.4GB
+[release] astronaut#s42 past@1.0|win0.00-0.50: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] astronaut#s42 past@1.0|win0.00-0.75: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] astronaut#s42 past@1.0|win0.50-1.00: 23s  rss=24.3GB  gpu_peak=14.4GB
+[release] astronaut#s42 future@1.0|win0.00-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] astronaut#s42 future@1.0|win0.00-0.25: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] astronaut#s42 future@1.0|win0.00-0.50: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] astronaut#s42 future@1.0|win0.00-0.75: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] astronaut#s42 future@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 none: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s42 early@1.0|win0.00-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] highway#s42 early@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 early@1.0|win0.00-0.50: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 early@1.0|win0.00-0.75: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 early@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s42 past@1.0|win0.00-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 past@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 past@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s42 past@1.0|win0.00-0.75: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 past@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 future@1.0|win0.00-1.00: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] highway#s42 future@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s42 future@1.0|win0.00-0.50: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] highway#s42 future@1.0|win0.00-0.75: 23s  rss=24.4GB  gpu_peak=14.4GB
+[release] highway#s42 future@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s42 none: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 early@1.0|win0.00-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 early@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s42 early@1.0|win0.00-0.50: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s42 early@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 early@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s42 past@1.0|win0.00-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 past@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 past@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 past@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 past@1.0|win0.50-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 future@1.0|win0.00-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 future@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 future@1.0|win0.00-0.50: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s42 future@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s42 future@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 none: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 early@1.0|win0.00-1.00: 23s  rss=24.8GB  gpu_peak=14.4GB
+[release] astronaut#s123 early@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] astronaut#s123 early@1.0|win0.00-0.50: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] astronaut#s123 early@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 early@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 past@1.0|win0.00-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 past@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 past@1.0|win0.00-0.50: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] astronaut#s123 past@1.0|win0.00-0.75: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] astronaut#s123 past@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] astronaut#s123 future@1.0|win0.00-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] astronaut#s123 future@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 future@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 future@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] astronaut#s123 future@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 none: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 early@1.0|win0.00-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s123 early@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 early@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 early@1.0|win0.00-0.75: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s123 early@1.0|win0.50-1.00: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] highway#s123 past@1.0|win0.00-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s123 past@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 past@1.0|win0.00-0.50: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s123 past@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 past@1.0|win0.50-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] highway#s123 future@1.0|win0.00-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 future@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 future@1.0|win0.00-0.50: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] highway#s123 future@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] highway#s123 future@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 none: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s123 early@1.0|win0.00-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 early@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 early@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 early@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 early@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 past@1.0|win0.00-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 past@1.0|win0.00-0.25: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s123 past@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 past@1.0|win0.00-0.75: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 past@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 future@1.0|win0.00-1.00: 23s  rss=24.5GB  gpu_peak=14.4GB
+[release] penguin#s123 future@1.0|win0.00-0.25: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 future@1.0|win0.00-0.50: 23s  rss=24.6GB  gpu_peak=14.4GB
+[release] penguin#s123 future@1.0|win0.00-0.75: 23s  rss=24.7GB  gpu_peak=14.4GB
+[release] penguin#s123 future@1.0|win0.50-1.00: 23s  rss=24.6GB  gpu_peak=14.4GB
+R1 release schedule (selection metric dino_recovery; units = image x seed = 6)
+                         recovery  motion_kept(mean)  motion_kept(worst unit)  units  keeps_motion_everywhere
+condition                                                                                                    
+none                        0.000              1.000                    1.000      6                     True
+early@1.0|win0.00-1.00      0.240              1.351                    0.557      6                    False
+early@1.0|win0.00-0.25      0.118              0.999                    0.703      6                     True
+early@1.0|win0.00-0.50      0.109              1.081                    0.485      6                    False
+early@1.0|win0.00-0.75      0.174              1.388                    0.561      6                    False
+early@1.0|win0.50-1.00      0.356              1.179                    0.663      6                    False
+past@1.0|win0.00-1.00       0.487              0.667                    0.429      6                    False
+past@1.0|win0.00-0.25       0.063              0.600                    0.138      6                    False
+past@1.0|win0.00-0.50       0.182              0.570                    0.408      6                    False
+past@1.0|win0.00-0.75       0.334              0.670                    0.454      6                    False
+past@1.0|win0.50-1.00       0.313              0.866                    0.645      6                    False
+future@1.0|win0.00-1.00     0.800              0.205                    0.074      6                    False
+future@1.0|win0.00-0.25     0.106              0.451                    0.092      6                    False
+future@1.0|win0.00-0.50     0.247              0.171                    0.061      6                    False
+future@1.0|win0.00-0.75     0.534              0.207                    0.077      6                    False
+future@1.0|win0.50-1.00     0.596              0.775                    0.276      6                    False
+[R2 split guidance] planned generations: 90  (~48 min at ~32s each; estimate, never timed)
+[split] astronaut#s42 none: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s42 future@1.0|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 future@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s42 future@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s42 future@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s42 future@1.0|dc2.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 end@1.0|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 end@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s42 end@1.0|dc1.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 end@1.0|dc2.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 end@1.0|dc2.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 early@0.5|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 early@0.5|dc2.0|ac1.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s42 early@0.5|dc3.0|ac1.0: 25s  rss=24.8GB  gpu_peak=14.4GB
+[split] astronaut#s42 early@0.5|dc2.0|ac2.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s42 none: 22s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s42 future@1.0|dc1.0|ac1.0: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 future@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 future@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 future@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 future@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 end@1.0|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s42 end@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 end@1.0|dc1.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s42 end@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 end@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 early@0.5|dc1.0|ac1.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[split] highway#s42 early@0.5|dc2.0|ac1.0: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] highway#s42 early@0.5|dc3.0|ac1.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s42 early@0.5|dc2.0|ac2.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 none: 22s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 future@1.0|dc1.0|ac1.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s42 future@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 future@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 future@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 future@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 end@1.0|dc1.0|ac1.0: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 end@1.0|dc1.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] penguin#s42 end@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 end@1.0|dc2.0|ac0.5: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s42 end@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 early@0.5|dc1.0|ac1.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s42 early@0.5|dc2.0|ac1.0: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s42 early@0.5|dc3.0|ac1.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s42 early@0.5|dc2.0|ac2.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s123 none: 22s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 future@1.0|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 future@1.0|dc1.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 future@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s123 future@1.0|dc2.0|ac0.5: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] astronaut#s123 future@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s123 end@1.0|dc1.0|ac1.0: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s123 end@1.0|dc1.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 end@1.0|dc1.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 end@1.0|dc2.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 end@1.0|dc2.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 early@0.5|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 early@0.5|dc2.0|ac1.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] astronaut#s123 early@0.5|dc3.0|ac1.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] astronaut#s123 early@0.5|dc2.0|ac2.0: 25s  rss=24.8GB  gpu_peak=14.4GB
+[split] highway#s123 none: 22s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 future@1.0|dc1.0|ac1.0: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 future@1.0|dc1.0|ac0.5: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] highway#s123 future@1.0|dc1.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s123 future@1.0|dc2.0|ac0.5: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s123 future@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 end@1.0|dc1.0|ac1.0: 23s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s123 end@1.0|dc1.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 end@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 end@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 end@1.0|dc2.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] highway#s123 early@0.5|dc1.0|ac1.0: 23s  rss=24.8GB  gpu_peak=14.4GB
+[split] highway#s123 early@0.5|dc2.0|ac1.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] highway#s123 early@0.5|dc3.0|ac1.0: 25s  rss=24.8GB  gpu_peak=14.4GB
+[split] highway#s123 early@0.5|dc2.0|ac2.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 none: 22s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 future@1.0|dc1.0|ac1.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 future@1.0|dc1.0|ac0.5: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 future@1.0|dc1.0|ac0.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+[split] penguin#s123 future@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 future@1.0|dc2.0|ac0.0: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 end@1.0|dc1.0|ac1.0: 23s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 end@1.0|dc1.0|ac0.5: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 end@1.0|dc1.0|ac0.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 end@1.0|dc2.0|ac0.5: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 end@1.0|dc2.0|ac0.0: 25s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 early@0.5|dc1.0|ac1.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[split] penguin#s123 early@0.5|dc2.0|ac1.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 early@0.5|dc3.0|ac1.0: 25s  rss=24.6GB  gpu_peak=14.4GB
+[split] penguin#s123 early@0.5|dc2.0|ac2.0: 25s  rss=24.7GB  gpu_peak=14.4GB
+R2 two-knob guidance (selection metric dino_recovery)
+                        recovery  motion_kept(mean)  motion_kept(worst unit)  units  keeps_motion_everywhere
+condition                                                                                                   
+none                       0.000              1.000                    1.000      6                     True
+future@1.0|dc1.0|ac1.0     0.800              0.205                    0.074      6                    False
+future@1.0|dc1.0|ac0.5     0.760              0.230                    0.074      6                    False
+future@1.0|dc1.0|ac0.0     0.444              0.251                    0.083      6                    False
+future@1.0|dc2.0|ac0.5     0.718              0.128                    0.062      6                    False
+future@1.0|dc2.0|ac0.0     0.686              0.130                    0.066      6                    False
+end@1.0|dc1.0|ac1.0        0.796              0.194                    0.090      6                    False
+end@1.0|dc1.0|ac0.5        0.794              0.206                    0.085      6                    False
+end@1.0|dc1.0|ac0.0        0.625              0.255                    0.089      6                    False
+end@1.0|dc2.0|ac0.5        0.705              0.136                    0.071      6                    False
+end@1.0|dc2.0|ac0.0        0.685              0.139                    0.070      6                    False
+early@0.5|dc1.0|ac1.0      0.206              1.395                    0.593      6                    False
+early@0.5|dc2.0|ac1.0      0.106              1.213                    0.495      6                    False
+early@0.5|dc3.0|ac1.0     -0.016              1.167                    0.411      6                    False
+early@0.5|dc2.0|ac2.0      0.038              1.269                    0.591      6                    False
+R3 skipped (not in RUN_PARTS)
+R4 skipped (not in RUN_PARTS)
+=== VERDICTS (rules fixed before the run; ltx_baseline/memory_hypotheses.py) ===
+H1  NOT SUPPORTED  Early-only memory keeps identity without freezing
+      no early-only window qualifies; closest future@1.0|win0.00-0.75: recovery +0.53, worst-unit motion 0.08
+H2  NOT SUPPORTED  Damping the dynamic part of a freezing memory restores motion and keeps identity
+      no damped config qualifies; closest end@1.0|dc1.0|ac0.5: recovery +0.79, worst-unit motion 0.08
+H3  NOT SUPPORTED  Amplifying only the static part of memory improves identity cheaply
+      early@0.5|dc2.0|ac1.0: gain -0.10 (90% CI -0.25..+0.05), motion kept vs base 0.89 (worst 0.60); isotropic control early@0.5|dc2.0|ac2.0: gain -0.17
+H4  INCONCLUSIVE   Memory helps beyond the conditioning-noise knob
+      part not run
+H5  INCONCLUSIVE   Feedback-driven policies beat naive chaining at matched motion
+      part not run
+
+Caution: units = 6 (image x seed); chain units = 2 -- a pilot. Look at the clips and fill the blind sheet before believing any verdict.
+
+Hypervolume above (motion floor, recovery 0) -- how much useful trade-off a family reaches (0 = none):
+     group      family  hypervolume  n_conditions
+0  release       early       0.0004             5
+1  release        past       0.0000             5
+2  release      future       0.0000             5
+3    split  future@1.0       0.0000             5
+4    split     end@1.0       0.0000             5
+5    split   early@0.5       0.0000             4
+
+blind A/B sheet: memory_outputs/human_rating_sheet.csv (2 pairs). Rate BEFORE opening *_KEY.csv; pair descriptions are in human_rating_pairs.txt (which also names the configs -- don't read it before rating).
+
+wrote memory_research_results.json and memory_research_REPORT.md

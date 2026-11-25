@@ -87,7 +87,7 @@ if "chains" in RUN_PARTS:
             row["dino_last" if USE_DINO else "res_last"] = late_mean(curve)
             row["identity_min"] = float(min(curve))
             chain_rows.append(row)
-            chain_clips[(uid(img, seed), label)] = frames
+            chain_clips[(uid(img, seed), label)] = save_clip(frames, f"chain_{len(chain_clips):03d}")      # on disk, not in RAM
             seam = row["seam_ratio"]
             print(f"[{img}] {label:24} identity(last) {late_mean(curve):.3f} | min {min(curve):.3f} | motion {row['motion']:.2f}px"
                   + (f" | seam x{seam:.2f}" if seam is not None else ""))

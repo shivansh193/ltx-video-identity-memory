@@ -89,8 +89,8 @@ for group, metric in (("release", metric_release), ("split", metric_split), ("no
         u = uid(img, seed)
         base = "none" if group != "noise" else "none|n" + str(next(r["noise"] for r in rows[group] if r["condition"] == best))
         if (group, u, best) in clip_store and (group, u, base) in clip_store:
-            pairs.append((save_clip(clip_store[(group, u, best)], f"ab_{group}_{img}_s{seed}_candidate"),
-                          save_clip(clip_store[(group, u, base)], f"ab_{group}_{img}_s{seed}_none")))
+            pairs.append((copy_clip(clip_store[(group, u, best)], f"ab_{group}_{img}_s{seed}_candidate"),
+                          copy_clip(clip_store[(group, u, base)], f"ab_{group}_{img}_s{seed}_none")))
             pair_desc.append(f"{group}: {best} vs {base} ({u})")
 naive_u = {r["image"]: r for r in ok_chain if r["variant"] == "naive"}
 for u, nv in naive_u.items():
@@ -98,8 +98,8 @@ for u, nv in naive_u.items():
     cands = [r for r in ok_chain if r["image"] == u and r["variant"] != "naive" and 0.8 <= r["motion"] / max(nv["motion"], 1e-9) <= 1.25]
     if cands:
         best_c = max(cands, key=lambda r: r[key])
-        pairs.append((save_clip(chain_clips[(u, best_c["variant"])], f"ab_chain_{u.replace('#', '_')}_best"),
-                      save_clip(chain_clips[(u, "naive")], f"ab_chain_{u.replace('#', '_')}_naive")))
+        pairs.append((copy_clip(chain_clips[(u, best_c["variant"])], f"ab_chain_{u.replace('#', '_')}_best"),
+                      copy_clip(chain_clips[(u, "naive")], f"ab_chain_{u.replace('#', '_')}_naive")))
         pair_desc.append(f"chains: {best_c['variant']} vs naive ({u})")
 if pairs:
     write_blind_rating_sheet(OUT_DIR / "human_rating_sheet.csv", pairs)

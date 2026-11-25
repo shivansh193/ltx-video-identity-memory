@@ -17,7 +17,8 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NBS = {"baseline": ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb",
        "memory": ROOT / "notebooks" / "ltxv_memory_study.ipynb",
-       "research": ROOT / "notebooks" / "ltxv_memory_research.ipynb"}
+       "research": ROOT / "notebooks" / "ltxv_memory_research.ipynb",
+       "avatar": ROOT / "notebooks" / "ltxv_avatar.ipynb"}
 NB = NBS["baseline"]
 
 
@@ -138,3 +139,36 @@ def test_research_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     # verdicts: all five hypotheses reported; a smoke run uses random weights, so no verdict may be trusted
     assert [h["id"] for h in res["report"]] == ["H1", "H2", "H3", "H4", "H5"]
     assert (tmp_path / "memory_research_REPORT_smoke.md").exists()
+
+
+@pytest.mark.slow
+def test_avatar_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
+    runner = tmp_path / "run.py"
+    runner.write_text(RUNNER, encoding="utf-8")
+    env = {**__import__("os").environ, "PYTHONPATH": "", "PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg"}
+    p = subprocess.run([sys.executable, str(runner), str(NBS["avatar"])], cwd=tmp_path, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=env, timeout=1800)
+    tail = (p.stdout + "\n" + p.stderr)[-6000:]
+    assert "ALL_CELLS_OK" in p.stdout, tail
+
+    res = json.loads((tmp_path / "avatar_results_smoke.json").read_text(encoding="utf-8"))
+    assert res["meta"]["units"] >= 3 and res["meta"]["chain_units"] >= 2                # enough units for a verdict to be decidable
+    clips = {(r["image"], r["variant"]): r for r in res["clips"]}
+    variants = {v for _, v in clips}
+    assert {"plain", "composite", "pin_only", "pin"} <= variants, variants
+    # the paste makes the outside exact. (On random weights every pixel moves, so the change mask covers the frame and there is
+    # no background to compare: that the pin holds the pinned region is tested against the real pipeline in test_avatar.py.)
+    assert all(r["bg_drift_mean"] < 1.0 for (u, v), r in clips.items() if v in ("composite", "pin")), [(k, r["bg_drift_mean"]) for k, r in clips.items()]
+    # chains: every declared variant ran and the avatar chains held the background
+    chains = {(r["image"], r["variant"]): r for r in res["chains"]}
+    assert {v for _, v in chains} == {"naive", "avatar_composite", "avatar_pin"}
+    assert all(r["bg_drift_end"] < 1.0 for (i, v), r in chains.items() if v != "naive"), [(k, r["bg_drift_end"]) for k, r in chains.items()]
+    assert [h["id"] for h in res["verdicts"]] == ["A1", "A2", "A3", "B1", "B2"]
+    # face box + memory: every variant ran, memory variants really carried extra tokens, the base did not, rows have the face metrics
+    fc = res["face_clips"]
+    assert {r["variant"] for r in fc} == {"base", "past1.0", "past0.5", "early1.0", "early0.5"}, {r["variant"] for r in fc}
+    assert all(r["n_extra"] > 0 for r in fc if r["variant"] != "base") and all(r["n_extra"] == 0 for r in fc if r["variant"] == "base")
+    assert all({"face_late", "face_motion", "bg_drift_mean"} <= set(r) for r in fc)
+    assert all(r["bg_drift_mean"] < 1.0 for r in fc)                                # pasted outside the face box
+    assert {r["variant"] for r in res["face_chains"]} == {"base", "past1.0", "early1.0"}
+    assert "WARNING: the pin ran" not in p.stdout

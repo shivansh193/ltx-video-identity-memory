@@ -1,0 +1,130 @@
+[{"stream_name":"stderr","time":8.155056958,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.155110254,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.155117267,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.15512195,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.779953956,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.779983603,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.779990803,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.779998341,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.923273991,"data":"diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt\n"}
+,{"stream_name":"stdout","time":9.999156855,"data":"ltx_baseline written: 18 modules\n"}
+,{"stream_name":"stdout","time":31.389288609,"data":"dependencies installed\n"}
+,{"stream_name":"stdout","time":31.66312051,"data":"CUDA available : True\n"}
+,{"stream_name":"stdout","time":31.933841033,"data":"GPU            : Tesla T4  (compute 7.5)\n"}
+,{"stream_name":"stdout","time":31.933869419,"data":"VRAM           : 14.56 GiB total, 14.46 GiB free\n"}
+,{"stream_name":"stdout","time":31.933874429,"data":"bf16 supported : True   (T4 is Turing: no native bf16 -\u003e use fp16 / LTX-Video 2B there)\n"}
+,{"stream_name":"stdout","time":32.241820362,"data":"Hugging Face: no HF_TOKEN -\u003e anonymous access (fine, just slower)\n"}
+,{"stream_name":"stdout","time":32.745961786,"data":"model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False\n"}
+,{"stream_name":"stdout","time":32.745988453,"data":"probe segment: 49 frames | chain: 4 x 73 frames = 289 total\n"}
+,{"stream_name":"stdout","time":32.764721124,"data":"parts: ['chains', 'clips'] | images: ['astronaut', 'penguin'] | seeds: [42, 123] | chain images: ['astronaut', 'penguin']\n"}
+,{"stream_name":"stdout","time":55.127257356,"data":"loading T5 text encoder + tokenizer ...\n"}
+,{"stream_name":"stderr","time":55.181863707,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":55.181886179,"data":"\n"}
+,{"stream_name":"stderr","time":55.181891414,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":55.182971844,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":55.182987205,"data":"\n"}
+,{"stream_name":"stderr","time":55.182992521,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":188.012230798,"data":"loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors\n"}
+,{"stream_name":"stderr","time":232.227052945,"data":"There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":232.227100331,"data":"\n"}
+,{"stream_name":"stderr","time":232.227105207,"data":"There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":234.148547794,"data":"There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stderr","time":234.148589449,"data":"\n"}
+,{"stream_name":"stderr","time":234.148593246,"data":"There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.\n"}
+,{"stream_name":"stdout","time":234.256158474,"data":"loaded in 201.5s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video\n"}
+,{"stream_name":"stdout","time":234.256187498,"data":"transformer: 1.923 B params -\u003e OK\n"}
+,{"stream_name":"stdout","time":234.256192876,"data":"generator device: cuda | execution device: cuda:0\n"}
+,{"stream_name":"stdout","time":235.99769772,"data":"anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline\n"}
+,{"stream_name":"stdout","time":242.760509098,"data":"[clips] planned generations: 12  (~8 min at ~40s each; estimate, never timed)\n"}
+,{"stream_name":"stdout","time":283.42196085,"data":"[clips] astronaut#s42 plain: 41s  rss=22.0GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":284.319391467,"data":"   change mask: 67.5% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":316.940167484,"data":"[clips] astronaut#s42 pin: 27s  rss=23.9GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":360.004059674,"data":"[clips] penguin#s42 plain: 27s  rss=25.6GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":360.855407687,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":392.597168402,"data":"[clips] penguin#s42 pin: 26s  rss=26.0GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":433.234441236,"data":"[clips] astronaut#s123 plain: 26s  rss=25.6GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":434.087646624,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":465.330641005,"data":"[clips] astronaut#s123 pin: 25s  rss=26.1GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":505.172102924,"data":"[clips] penguin#s123 plain: 26s  rss=25.7GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":505.998073006,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stdout","time":536.960622807,"data":"[clips] penguin#s123 pin: 25s  rss=25.8GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":551.645537646,"data":"             image    variant  bg_drift_mean  bg_drift_end  changed_frac  region_motion  seam_ratio  mask_area  dino_late\n"}
+,{"stream_name":"stdout","time":551.645575481,"data":"0    astronaut#s42      plain          2.885         3.343         0.501          0.198       1.060      0.675      0.591\n"}
+,{"stream_name":"stdout","time":551.645599822,"data":"1    astronaut#s42  composite          0.000         0.000         0.501          0.198       1.058      0.675      0.596\n"}
+,{"stream_name":"stdout","time":551.645606099,"data":"2    astronaut#s42   pin_only          1.718         2.064         0.494          0.191       0.984      0.675      0.608\n"}
+,{"stream_name":"stdout","time":551.645611189,"data":"3    astronaut#s42        pin          0.000         0.000         0.494          0.191       1.014      0.675      0.615\n"}
+,{"stream_name":"stdout","time":551.64561532,"data":"4      penguin#s42      plain          0.000         0.000         0.801          0.389         NaN      1.000      0.540\n"}
+,{"stream_name":"stdout","time":551.64561933,"data":"5      penguin#s42  composite          0.000         0.000         0.801          0.389         NaN      1.000      0.540\n"}
+,{"stream_name":"stdout","time":551.645623265,"data":"6      penguin#s42   pin_only          0.000         0.000         0.801          0.389         NaN      1.000      0.540\n"}
+,{"stream_name":"stdout","time":551.645627326,"data":"7      penguin#s42        pin          0.000         0.000         0.801          0.389         NaN      1.000      0.540\n"}
+,{"stream_name":"stdout","time":551.645631288,"data":"8   astronaut#s123      plain          0.000         0.000         0.904          0.038         NaN      1.000      0.013\n"}
+,{"stream_name":"stdout","time":551.645635233,"data":"9   astronaut#s123  composite          0.000         0.000         0.904          0.038         NaN      1.000      0.013\n"}
+,{"stream_name":"stdout","time":551.645639227,"data":"10  astronaut#s123   pin_only          0.000         0.000         0.904          0.038         NaN      1.000      0.013\n"}
+,{"stream_name":"stdout","time":551.645643173,"data":"11  astronaut#s123        pin          0.000         0.000         0.904          0.038         NaN      1.000      0.013\n"}
+,{"stream_name":"stdout","time":551.645647146,"data":"12    penguin#s123      plain          0.000         0.000         0.784          0.294         NaN      1.000      0.505\n"}
+,{"stream_name":"stdout","time":551.645651155,"data":"13    penguin#s123  composite          0.000         0.000         0.784          0.294         NaN      1.000      0.505\n"}
+,{"stream_name":"stdout","time":551.645655139,"data":"14    penguin#s123   pin_only          0.000         0.000         0.784          0.294         NaN      1.000      0.505\n"}
+,{"stream_name":"stdout","time":551.645679838,"data":"15    penguin#s123        pin          0.000         0.000         0.784          0.294         NaN      1.000      0.505\n"}
+,{"stream_name":"stdout","time":551.645686063,"data":"\n"}
+,{"stream_name":"stdout","time":551.645690403,"data":"means over units:\n"}
+,{"stream_name":"stdout","time":551.645694608,"data":"           bg_drift_mean  changed_frac  dino_late  region_motion  seam_ratio\n"}
+,{"stream_name":"stdout","time":551.645699482,"data":"variant                                                                     \n"}
+,{"stream_name":"stdout","time":551.645704375,"data":"composite          0.000         0.748      0.414          0.230       1.058\n"}
+,{"stream_name":"stdout","time":551.645709074,"data":"pin                0.000         0.746      0.418          0.228       1.014\n"}
+,{"stream_name":"stdout","time":551.645713075,"data":"pin_only           0.430         0.746      0.417          0.228       0.984\n"}
+,{"stream_name":"stdout","time":551.645717001,"data":"plain              0.721         0.748      0.412          0.230       1.060\n"}
+,{"stream_name":"stdout","time":552.004706968,"data":"[chains] planned generations: 32  (~15 min at ~28s each; estimate, never timed)\n"}
+,{"stream_name":"stdout","time":654.494422459,"data":"[chains] astronaut naive (289 frames): 101s  rss=26.0GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":760.23472017,"data":"[chains] astronaut avatar_composite (289 frames): 101s  rss=26.4GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":990.358541077,"data":"[chains] astronaut avatar_pin (289 frames): 202s  rss=27.0GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":990.546109579,"data":"   [astronaut] chain region (union of every segment mask): 96.1% of the frame\n"}
+,{"stream_name":"stdout","time":1006.48601759,"data":"[astronaut] naive             identity(last) 0.407 | region motion 0.13 | bg drift end 13.87\n"}
+,{"stream_name":"stdout","time":1022.500090087,"data":"[astronaut] avatar_composite  identity(last) 0.502 | region motion 0.13 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1038.231777816,"data":"[astronaut] avatar_pin        identity(last) 0.461 | region motion 0.13 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1142.084677552,"data":"[chains] penguin naive (289 frames): 102s  rss=26.8GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1247.758943834,"data":"[chains] penguin avatar_composite (289 frames): 101s  rss=26.9GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1479.409159199,"data":"[chains] penguin avatar_pin (289 frames): 203s  rss=27.5GB  gpu_peak=14.4GB\n"}
+,{"stream_name":"stdout","time":1479.596918555,"data":"   [penguin] chain region (union of every segment mask): 100.0% of the frame\n"}
+,{"stream_name":"stdout","time":1494.420393651,"data":"[penguin] naive             identity(last) 0.399 | region motion 0.41 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1508.849598331,"data":"[penguin] avatar_composite  identity(last) 0.407 | region motion 0.40 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1523.333390414,"data":"[penguin] avatar_pin        identity(last) 0.399 | region motion 0.40 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":1523.626263588,"data":"=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===\n"}
+,{"stream_name":"stdout","time":1523.626307312,"data":"A1  SUPPORTED      Pinning the background during denoising beats pasting it back afterwards\n"}
+,{"stream_name":"stdout","time":1523.62631326,"data":"      seam excess cut on 1/1 units (mean paste 1.06 -\u003e pin 1.01); worst-unit region motion vs paste 0.96\n"}
+,{"stream_name":"stdout","time":1523.626317499,"data":"A2  NOT SUPPORTED  Only the required pixels change, and the motion inside them survives\n"}
+,{"stream_name":"stdout","time":1523.626321184,"data":"      changed pixels x1.00 of the unconstrained clip (\u003c= 0.5x on 0/4); worst-unit background drift 0.00; worst-unit region motion kept 0.96\n"}
+,{"stream_name":"stdout","time":1523.626325174,"data":"A3  NOT SUPPORTED  Avatar chaining beats naive chaining on identity at matched motion, with a held background\n"}
+,{"stream_name":"stdout","time":1523.626328751,"data":"      avatar_composite: 1/2 units pass, gain +0.052, region motion x0.97, bg drift x0.00; avatar_pin: 1/2 units pass, gain +0.027, region motion x0.98, bg drift x0.00\n"}
+,{"stream_name":"stdout","time":1523.626332457,"data":"\n"}
+,{"stream_name":"stdout","time":1523.626335749,"data":"Caution: clip units = 4, chain units = 2 -- a pilot. Look at the clips before believing any verdict.\n"}
+,{"stream_name":"stdout","time":1523.626339323,"data":"\n"}
+,{"stream_name":"stdout","time":1523.626349874,"data":"clip means per variant:\n"}
+,{"stream_name":"stdout","time":1523.626353386,"data":"           bg_drift_mean  changed_frac  region_motion  seam_ratio  dino_late  mask_area\n"}
+,{"stream_name":"stdout","time":1523.626356873,"data":"variant                                                                                \n"}
+,{"stream_name":"stdout","time":1523.626378434,"data":"plain              0.721         0.748          0.230       1.060      0.412      0.919\n"}
+,{"stream_name":"stdout","time":1523.626381651,"data":"composite          0.000         0.748          0.230       1.058      0.414      0.919\n"}
+,{"stream_name":"stdout","time":1523.626384403,"data":"pin_only           0.430         0.746          0.228       0.984      0.417      0.919\n"}
+,{"stream_name":"stdout","time":1523.62638722,"data":"pin                0.000         0.746          0.228       1.014      0.418      0.919\n"}
+,{"stream_name":"stdout","time":1523.626389994,"data":"worst-unit region-motion kept vs plain, per variant:\n"}
+,{"stream_name":"stdout","time":1523.626392791,"data":"           worst_unit_keep\n"}
+,{"stream_name":"stdout","time":1523.626395487,"data":"variant                   \n"}
+,{"stream_name":"stdout","time":1523.626398142,"data":"plain                1.000\n"}
+,{"stream_name":"stdout","time":1523.626400794,"data":"composite            0.999\n"}
+,{"stream_name":"stdout","time":1523.626403499,"data":"pin_only             0.962\n"}
+,{"stream_name":"stdout","time":1523.626406162,"data":"pin                  0.961\n"}
+,{"stream_name":"stdout","time":1527.157174971,"data":"\n"}
+,{"stream_name":"stdout","time":1527.157209262,"data":"blind A/B sheet: memory_outputs/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.\n"}
+,{"stream_name":"stdout","time":1527.157213563,"data":"\n"}
+,{"stream_name":"stdout","time":1527.157216029,"data":"wrote avatar_results.json and avatar_REPORT.md\n"}
+,{"stream_name":"stderr","time":1534.526880852,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1534.526906807,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1534.827031736,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1534.827057324,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1536.907848501,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1537.050098404,"data":"[NbConvertApp] Writing 1553218 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1539.630484234,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1540.714399079,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1540.714422537,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1540.714427081,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1540.716137733,"data":"[NbConvertApp] Writing 884793 bytes to __results__.html\n"}
+]

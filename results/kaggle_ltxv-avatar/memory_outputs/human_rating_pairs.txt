@@ -1,0 +1,4 @@
+0: clip portrait#s42: pin vs plain
+1: clip cat#s42: pin vs plain
+2: chain portrait: avatar_pin vs naive
+3: chain cat: avatar_pin vs naive

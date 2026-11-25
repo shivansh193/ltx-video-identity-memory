@@ -24,14 +24,16 @@ OUT = ROOT / "notebooks" / "ltxv_2b_distilled_baseline.ipynb"
 MEMORY_OUT = ROOT / "notebooks" / "ltxv_memory_study.ipynb"
 RESEARCH_CELLS = ROOT / "notebooks" / "research_cells"
 RESEARCH_OUT = ROOT / "notebooks" / "ltxv_memory_research.ipynb"
+AVATAR_CELLS = ROOT / "notebooks" / "avatar_cells"
+AVATAR_OUT = ROOT / "notebooks" / "ltxv_avatar.ipynb"
 
 PACKAGE_FILES = [
     "__init__.py", "metrics.py", "eval_features.py", "eval_dino.py", "evaluate.py", "prompt_expansion.py",
     "interventions.py", "selection.py", "longvideo.py", "generate.py", "tiny.py", "memory.py", "memory_eval.py",
-    "memory_modulation.py", "memory_policy.py", "memory_hypotheses.py",
+    "memory_modulation.py", "memory_policy.py", "memory_hypotheses.py", "avatar.py", "avatar_hypotheses.py",
 ]
 
-OUTPUTS = {"baseline": OUT, "memory": MEMORY_OUT, "research": RESEARCH_OUT}
+OUTPUTS = {"baseline": OUT, "memory": MEMORY_OUT, "research": RESEARCH_OUT, "avatar": AVATAR_OUT}
 
 MANIFEST = [
     ("md", "00_intro.md"),
@@ -128,6 +130,33 @@ RESEARCH_MANIFEST = [
 ]
 
 
+# Avatar mode: same shared setup/load cells; memory-study config/helpers are reused (anchors, prompts, gen), avatar cells added.
+AVATAR_MANIFEST = [
+    ("amd", "a00_intro.md"),
+    ("md_inline", "## 1. Setup\n\nPackage bootstrap, dependencies, GPU check, optional Hugging Face login."),
+    ("bootstrap", None),
+    ("code", "03_deps.py"),
+    ("code", "04_gpu.py"),
+    ("code", "05_hf_auth.py"),
+    ("md_inline", "## 2. Configuration, model, helpers\n\n`SMOKE_TEST` validates the whole notebook on a tiny random model; `QUICK` shrinks the run; "
+                  "`RUN_PARTS` selects `clips` and/or `chains`. The planned number of generations is printed before each part."),
+    ("mcode", "m06_config.py"),
+    ("acode", "a06_avatar_config.py"),
+    ("code", "07_load.py"),
+    ("mcode", "m08_helpers.py"),
+    ("acode", "a08_avatar_helpers.py"),
+    ("md_inline", "## 3. Single clips: plain vs paste vs pin\n\nThe change mask comes from the unconstrained clip; every variant is scored in that same region. A1 / A2."),
+    ("acode", "a10_clips.py"),
+    ("md_inline", "## 4. Chains: naive vs avatar chaining\n\nEvery segment: draft, mask, hold everything outside the mask at the hand-off. A3."),
+    ("acode", "a12_chains.py"),
+    ("md_inline", "## 4b. Face box + memory tokens\n\nBackground pasted back to frame 0; frame 0 re-injected as a memory token to hold the face itself. "
+                  "Scored on the face crop (DINOv2) and on flow inside the box. B1 / B2. Part `facemem`."),
+    ("acode", "a11_facemem.py"),
+    ("md_inline", "## 5. Verdicts\n\nPre-registered rules (`ltx_baseline/avatar_hypotheses.py`) turn the numbers into SUPPORTED / NOT SUPPORTED / INCONCLUSIVE."),
+    ("acode", "a14_eval.py"),
+]
+
+
 def bootstrap_cell() -> str:
     files = {name: (ROOT / "ltx_baseline" / name).read_text(encoding="utf-8").replace("\r\n", "\n") for name in PACKAGE_FILES}
     body = ",\n".join(f"    {name!r}: {src!r}" for name, src in files.items())
@@ -154,7 +183,7 @@ def _read(path: pathlib.Path) -> str:
 
 
 def build(which: str = "baseline") -> nbf.NotebookNode:
-    manifest = {"memory": MEMORY_MANIFEST, "research": RESEARCH_MANIFEST}.get(which, MANIFEST)
+    manifest = {"memory": MEMORY_MANIFEST, "research": RESEARCH_MANIFEST, "avatar": AVATAR_MANIFEST}.get(which, MANIFEST)
     nb = nbf.v4.new_notebook()
     cells = []
     for kind, ref in manifest:
@@ -162,6 +191,10 @@ def build(which: str = "baseline") -> nbf.NotebookNode:
             cells.append(nbf.v4.new_markdown_cell(_read((MEMORY_CELLS if which == "memory" else CELLS) / ref)))
         elif kind == "rmd":
             cells.append(nbf.v4.new_markdown_cell(_read(RESEARCH_CELLS / ref)))
+        elif kind == "amd":
+            cells.append(nbf.v4.new_markdown_cell(_read(AVATAR_CELLS / ref)))
+        elif kind == "acode":
+            cells.append(nbf.v4.new_code_cell(_read(AVATAR_CELLS / ref)))
         elif kind == "md_inline":
             cells.append(nbf.v4.new_markdown_cell(ref))
         elif kind == "code":

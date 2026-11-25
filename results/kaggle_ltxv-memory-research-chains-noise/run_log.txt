@@ -1,0 +1,149 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 16 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['chains', 'noise'] | seeds: [42, 123] | images: ['astronaut', 'highway', 'penguin']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 189.1s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+R1 skipped (not in RUN_PARTS)
+R2 skipped (not in RUN_PARTS)
+[R3 noise factorial] planned generations: 54  (~22 min at ~25s each; estimate, never timed)
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]  9%|▉         | 4.12M/44.7M [00:00<00:00, 43.1MB/s] 47%|████▋     | 20.9M/44.7M [00:00<00:00, 121MB/s]  92%|█████████▏| 41.2M/44.7M [00:00<00:00, 163MB/s]100%|██████████| 44.7M/44.7M [00:00<00:00, 148MB/s]
+[noise] astronaut#s42 none|n0.0: 42s  rss=22.0GB  gpu_peak=14.3GB
+[noise] astronaut#s42 early@0.5|n0.0: 24s  rss=24.0GB  gpu_peak=14.4GB
+[noise] astronaut#s42 past@1.0|n0.0: 24s  rss=24.1GB  gpu_peak=14.4GB
+[noise] astronaut#s42 none|n0.15: 23s  rss=24.2GB  gpu_peak=14.4GB
+[noise] astronaut#s42 early@0.5|n0.15: 23s  rss=24.2GB  gpu_peak=14.4GB
+[noise] astronaut#s42 past@1.0|n0.15: 23s  rss=24.3GB  gpu_peak=14.4GB
+[noise] astronaut#s42 none|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] astronaut#s42 early@0.5|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] astronaut#s42 past@1.0|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s42 none|n0.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s42 early@0.5|n0.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s42 past@1.0|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s42 none|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s42 early@0.5|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s42 past@1.0|n0.15: 24s  rss=24.6GB  gpu_peak=14.4GB
+[noise] highway#s42 none|n0.3: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s42 early@0.5|n0.3: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s42 past@1.0|n0.3: 24s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 none|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 early@0.5|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 past@1.0|n0.0: 24s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 none|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 early@0.5|n0.15: 24s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s42 past@1.0|n0.15: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] penguin#s42 none|n0.3: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] penguin#s42 early@0.5|n0.3: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] penguin#s42 past@1.0|n0.3: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 none|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] astronaut#s123 early@0.5|n0.0: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 past@1.0|n0.0: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 none|n0.15: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 early@0.5|n0.15: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 past@1.0|n0.15: 24s  rss=24.6GB  gpu_peak=14.4GB
+[noise] astronaut#s123 none|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] astronaut#s123 early@0.5|n0.3: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] astronaut#s123 past@1.0|n0.3: 23s  rss=24.6GB  gpu_peak=14.4GB
+[noise] highway#s123 none|n0.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s123 early@0.5|n0.0: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s123 past@1.0|n0.0: 24s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s123 none|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s123 early@0.5|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s123 past@1.0|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s123 none|n0.3: 23s  rss=24.5GB  gpu_peak=14.4GB
+[noise] highway#s123 early@0.5|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] highway#s123 past@1.0|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 none|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 early@0.5|n0.0: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 past@1.0|n0.0: 24s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 none|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 early@0.5|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 past@1.0|n0.15: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 none|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+[noise] penguin#s123 early@0.5|n0.3: 24s  rss=24.3GB  gpu_peak=14.4GB
+[noise] penguin#s123 past@1.0|n0.3: 23s  rss=24.4GB  gpu_peak=14.4GB
+R3 memory x noise (selection metric dino_recovery; recovery is vs. no memory at the same noise)
+                 recovery  motion_kept(mean)  motion_kept(worst unit)  units  keeps_motion_everywhere
+condition                                                                                            
+none|n0.0           0.000              1.000                    1.000      6                     True
+early@0.5|n0.0      0.087              1.492                    0.608      6                    False
+past@1.0|n0.0       0.413              0.777                    0.406      6                    False
+none|n0.15          0.000              1.000                    1.000      6                     True
+early@0.5|n0.15     0.206              1.395                    0.593      6                    False
+past@1.0|n0.15      0.487              0.667                    0.429      6                    False
+none|n0.3           0.000              1.000                    1.000      6                     True
+early@0.5|n0.3      0.150              1.240                    0.602      6                    False
+past@1.0|n0.3       0.440              0.621                    0.424      6                    False
+[R4 chains] planned generations: 16  (~28 min at ~105.0s each; estimate, never timed)
+each chain: 4 segments x 73 frames = 289 frames (12.0s); variants: ['naive', 'anchor_fixed', 'anchor_prev', 'keepall', 'controller', 'hippo', 'anchor_fixed+release50', 'anchor_fixed+damp']
+[astronaut] naive                    identity(last) 0.573 | min 0.454 | motion 0.53px | seam x2.10
+[astronaut] anchor_fixed             identity(last) 0.444 | min 0.343 | motion 1.01px | seam x2.10
+[astronaut] anchor_prev              identity(last) 0.482 | min 0.417 | motion 1.01px | seam x0.55
+[astronaut] keepall                  identity(last) 0.498 | min 0.411 | motion 0.87px | seam x0.60
+[astronaut] controller               identity(last) 0.433 | min 0.369 | motion 1.02px | seam x1.67
+[astronaut] hippo                    identity(last) 0.593 | min 0.531 | motion 0.42px | seam x1.04
+[astronaut] anchor_fixed+release50   identity(last) 0.486 | min 0.406 | motion 0.75px | seam x2.30
+[astronaut] anchor_fixed+damp        identity(last) 0.531 | min 0.451 | motion 1.05px | seam x1.16
+[highway] naive                    identity(last) 0.653 | min 0.619 | motion 0.85px | seam x1.06
+[highway] anchor_fixed             identity(last) 0.702 | min 0.582 | motion 1.48px | seam x1.04
+[highway] anchor_prev              identity(last) 0.701 | min 0.637 | motion 1.46px | seam x0.42
+[highway] keepall                  identity(last) 0.693 | min 0.617 | motion 1.56px | seam x0.50
+[highway] controller               identity(last) 0.723 | min 0.529 | motion 1.37px | seam x1.06
+[highway] hippo                    identity(last) 0.741 | min 0.624 | motion 1.42px | seam x0.21
+[highway] anchor_fixed+release50   identity(last) 0.653 | min 0.613 | motion 1.22px | seam x1.16
+[highway] anchor_fixed+damp        identity(last) 0.733 | min 0.681 | motion 1.44px | seam x1.15
+            image                 variant  dino_last  identity_min  motion  flow_cv  seam_ratio
+0   astronaut#s42                   naive      0.573         0.454   0.527    0.614       2.096
+1   astronaut#s42            anchor_fixed      0.444         0.343   1.006    0.747       2.102
+2   astronaut#s42             anchor_prev      0.482         0.417   1.009    0.737       0.554
+3   astronaut#s42                 keepall      0.498         0.411   0.870    0.792       0.603
+4   astronaut#s42              controller      0.433         0.369   1.017    0.705       1.669
+5   astronaut#s42                   hippo      0.593         0.531   0.417    0.934       1.040
+6   astronaut#s42  anchor_fixed+release50      0.486         0.406   0.752    0.472       2.297
+7   astronaut#s42       anchor_fixed+damp      0.531         0.451   1.053    0.632       1.157
+8     highway#s42                   naive      0.653         0.619   0.847    0.539       1.058
+9     highway#s42            anchor_fixed      0.702         0.582   1.480    0.675       1.038
+10    highway#s42             anchor_prev      0.701         0.637   1.464    0.626       0.415
+11    highway#s42                 keepall      0.693         0.617   1.558    0.564       0.501
+12    highway#s42              controller      0.723         0.529   1.372    0.644       1.055
+13    highway#s42                   hippo      0.741         0.624   1.424    0.713       0.213
+14    highway#s42  anchor_fixed+release50      0.653         0.613   1.215    0.288       1.158
+15    highway#s42       anchor_fixed+damp      0.733         0.681   1.444    0.503       1.153
+=== VERDICTS (rules fixed before the run; ltx_baseline/memory_hypotheses.py) ===
+H1  INCONCLUSIVE   Early-only memory keeps identity without freezing
+      part not run
+H2  INCONCLUSIVE   Damping the dynamic part of a freezing memory restores motion
+      part not run
+H3  INCONCLUSIVE   Boosting only the static part improves identity cheaply
+      part not run
+H4  NOT SUPPORTED  Memory helps beyond what the conditioning-noise knob already does
+      noise 0.0: none qualifies; noise 0.15: none qualifies; noise 0.3: none qualifies
+H5  NOT SUPPORTED  Feedback-driven memory policies beat naive chaining at matched motion
+      anchor_fixed: 0/2 units pass, gain -0.040, motion x1.83; anchor_fixed+damp: 0/2 units pass, gain +0.019, motion x1.85; anchor_fixed+release50: 0/2 units pass, gain -0.044, motion x1.43; anchor_prev: 0/2 units pass, gain -0.022, motion x1.82; controller: 0/2 units pass, gain -0.036, motion x1.78; hippo: 0/2 units pass, gain +0.054, motion x1.24; keepall: 0/2 units pass, gain -0.018, motion x1.75
+
+Caution: units = 6 (image x seed); chain units = 2 -- a pilot. Look at the clips and fill the blind sheet before believing any verdict.
+
+Hypervolume above (motion floor, recovery 0) -- how much useful trade-off a family reaches (0 = none):
+   group     family  hypervolume  n_conditions
+0  noise  early@0.5          0.0             3
+1  noise   past@1.0          0.0             3
+
+no qualifying configuration or matched-motion chain -> no A/B pairs written (nothing earned a human comparison)
+
+wrote memory_research_results.json and memory_research_REPORT.md

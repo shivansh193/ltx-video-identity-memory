@@ -23,7 +23,7 @@ def cleanup():
         torch.cuda.empty_cache()
 
 
-def gen(handoff, items, prompt, seed, num_frames, *, noise=DEFAULT_COND_NOISE, scale=1.0):
+def gen(handoff, items, prompt, seed, num_frames, *, noise=DEFAULT_COND_NOISE, scale=1.0, callback=None):
     """-> (frames, seconds). `handoff` is pinned at frame 0; `items` are memory tokens; `scale` is the D6 lever."""
     cleanup()
     if CUDA and not SMOKE_TEST:
@@ -32,7 +32,8 @@ def gen(handoff, items, prompt, seed, num_frames, *, noise=DEFAULT_COND_NOISE, s
     frames = generate_with_memory(
         cpipe, handoff, items, prompt, width=IMG_W, height=IMG_H, num_frames=num_frames, steps=NUM_STEPS,
         guidance=GUIDANCE, seed=seed, device=GEN_DEVICE, fps=FPS, negative_prompt=NEG, image_cond_noise_scale=noise,
-        frame_rate_scale=scale, max_sequence_length=(16 if SMOKE_TEST else None), base_pipe=pipe)
+        frame_rate_scale=scale, max_sequence_length=(16 if SMOKE_TEST else None), base_pipe=pipe,
+        callback_on_step_end=callback)
     if CUDA and not SMOKE_TEST:
         torch.cuda.synchronize()
     return frames, time.perf_counter() - t0

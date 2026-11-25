@@ -1,0 +1,110 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 18 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['chains', 'clips'] | images: ['portrait', 'cat'] | seeds: [42, 123] | chain images: ['portrait', 'cat']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 203.6s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+avatar anchors: {'cat': (512, 320), 'portrait': (512, 320)}
+[clips] planned generations: 12  (~8 min at ~40s each; estimate, never timed)
+[clips] portrait#s42 plain: 41s  rss=22.0GB  gpu_peak=14.4GB
+   change mask: 51.6% of the frame
+[clips] portrait#s42 pin: 26s  rss=23.9GB  gpu_peak=14.4GB
+[clips] portrait#s42 face_pin: 26s  rss=25.9GB  gpu_peak=14.4GB
+[clips] cat#s42 plain: 26s  rss=26.4GB  gpu_peak=14.4GB
+   change mask: 90.2% of the frame  <- covers most of the frame: the camera/background moved, this is not an avatar clip
+[clips] cat#s42 pin: 25s  rss=26.7GB  gpu_peak=14.4GB
+[clips] portrait#s123 plain: 26s  rss=26.6GB  gpu_peak=14.4GB
+   change mask: 42.4% of the frame
+[clips] portrait#s123 pin: 25s  rss=26.8GB  gpu_peak=14.4GB
+[clips] portrait#s123 face_pin: 24s  rss=26.9GB  gpu_peak=14.4GB
+[clips] cat#s123 plain: 26s  rss=26.5GB  gpu_peak=14.4GB
+   change mask: 99.7% of the frame  <- covers most of the frame: the camera/background moved, this is not an avatar clip
+[clips] cat#s123 pin: 24s  rss=26.7GB  gpu_peak=14.4GB
+            image    variant  bg_drift_mean  bg_drift_end  changed_frac  region_motion  seam_ratio  mask_area  dino_late
+0    portrait#s42      plain          4.891         5.196         0.376          0.054       1.019      0.516      0.917
+1    portrait#s42  composite          0.000         0.000         0.344          0.054       1.030      0.516      0.919
+2    portrait#s42   pin_only          4.513         4.822         0.376          0.053       1.016      0.516      0.915
+3    portrait#s42        pin          0.000         0.000         0.341          0.053       1.029      0.516      0.917
+4    portrait#s42   face_pin          0.001         0.002         0.143          0.036       1.069      0.282      0.950
+5         cat#s42      plain          3.658         4.657         0.679          0.151       1.086      0.902      0.872
+6         cat#s42  composite          0.000         0.000         0.677          0.151       1.119      0.902      0.872
+7         cat#s42   pin_only          3.669         4.493         0.678          0.150       1.102      0.902      0.868
+8         cat#s42        pin          0.000         0.000         0.676          0.149       1.127      0.902      0.868
+9   portrait#s123      plain          4.858         5.191         0.336          0.076       1.023      0.424      0.922
+10  portrait#s123  composite          0.000         0.000         0.301          0.076       1.063      0.424      0.928
+11  portrait#s123   pin_only          4.320         4.462         0.336          0.077       1.019      0.424      0.930
+12  portrait#s123        pin          0.000         0.000         0.299          0.077       1.062      0.424      0.935
+13  portrait#s123   face_pin          0.001         0.000         0.143          0.041       0.976      0.282      0.967
+14       cat#s123      plain          3.255         3.333         0.884          0.298       1.139      0.997      0.845
+15       cat#s123  composite          0.000         0.000         0.884          0.298       1.475      0.997      0.845
+16       cat#s123   pin_only          3.255         3.333         0.884          0.298       1.139      0.997      0.845
+17       cat#s123        pin          0.000         0.000         0.884          0.298       1.475      0.997      0.845
+
+means over units:
+           bg_drift_mean  changed_frac  dino_late  region_motion  seam_ratio
+variant                                                                     
+composite          0.000         0.552      0.891          0.145       1.172
+face_pin           0.001         0.143      0.958          0.039       1.022
+pin                0.000         0.550      0.891          0.144       1.174
+pin_only           3.939         0.569      0.889          0.144       1.069
+plain              4.166         0.569      0.889          0.145       1.067
+[chains] planned generations: 32  (~15 min at ~28s each; estimate, never timed)
+[chains] portrait naive (289 frames): 99s  rss=26.6GB  gpu_peak=14.4GB
+[chains] portrait avatar_composite (289 frames): 98s  rss=27.1GB  gpu_peak=14.4GB
+[chains] portrait avatar_pin (289 frames): 196s  rss=27.7GB  gpu_peak=14.4GB
+   [portrait] chain region (union of every segment mask): 64.0% of the frame
+[portrait] naive             identity(last) 0.747 | region motion 0.07 | bg drift end 52.73
+[portrait] avatar_composite  identity(last) 0.762 | region motion 0.07 | bg drift end 0.00
+[portrait] avatar_pin        identity(last) 0.702 | region motion 0.06 | bg drift end 0.01
+[chains] cat naive (289 frames): 99s  rss=27.8GB  gpu_peak=14.4GB
+[chains] cat avatar_composite (289 frames): 98s  rss=27.8GB  gpu_peak=14.4GB
+[chains] cat avatar_pin (289 frames): 197s  rss=28.2GB  gpu_peak=14.4GB
+   [cat] chain region (union of every segment mask): 99.7% of the frame
+[cat] naive             identity(last) 0.640 | region motion 0.17 | bg drift end 22.09
+[cat] avatar_composite  identity(last) 0.652 | region motion 0.20 | bg drift end 0.00
+[cat] avatar_pin        identity(last) 0.656 | region motion 0.19 | bg drift end 0.00
+=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===
+A1  NOT SUPPORTED  Pinning the background during denoising beats pasting it back afterwards
+      seam excess cut on 0/3 units (mean paste 1.22 -> pin 1.22); worst-unit region motion vs paste 0.98
+A2  NOT SUPPORTED  Only the required pixels change, and the motion inside them survives
+      changed pixels x0.95 of the unconstrained clip (<= 0.5x on 0/4); worst-unit background drift 0.00; worst-unit region motion kept 0.98
+A3  NOT SUPPORTED  Avatar chaining beats naive chaining on identity at matched motion, with a held background
+      avatar_composite: 0/2 units pass, gain +0.013, region motion x1.12, bg drift x0.00; avatar_pin: 0/2 units pass, gain -0.015, region motion x1.02, bg drift x0.00
+
+Caution: clip units = 4, chain units = 2 -- a pilot. Look at the clips before believing any verdict.
+
+clip means per variant:
+           bg_drift_mean  changed_frac  region_motion  seam_ratio  dino_late  mask_area
+variant                                                                                
+plain              4.166         0.569          0.145       1.067      0.889      0.710
+composite          0.000         0.552          0.145       1.172      0.891      0.710
+pin_only           3.939         0.569          0.144       1.069      0.889      0.710
+pin                0.000         0.550          0.144       1.174      0.891      0.710
+face_pin           0.001         0.143          0.039       1.022      0.958      0.282
+worst-unit region-motion kept vs plain, per variant:
+           worst_unit_keep
+variant                   
+plain                1.000
+composite            0.996
+pin_only             0.981
+pin                  0.978
+face_pin             0.539
+
+blind A/B sheet: memory_outputs/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.
+
+wrote avatar_results.json and avatar_REPORT.md
