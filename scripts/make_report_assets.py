@@ -1,0 +1,158 @@
+"""Generate the figures and the number macros for the IEEE report (report/endsem.tex) from the Kaggle result folders.
+
+    python scripts/make_report_assets.py
+
+Reads  results/kaggle_ltxv-avatar-gated/ (base, fixed, gated_tracked chains) and results/kaggle_ltxv-avatar-naive/ (naive chains).
+Writes report/figures/*.pdf and report/generated/{numbers,table_main,table_chains}.tex. No number in the paper's results section is typed by hand:
+the prose uses the macros defined here, so the text cannot disagree with the data.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+
+import cv2
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+GATED, NAIVE = ROOT / "results" / "kaggle_ltxv-avatar-gated", ROOT / "results" / "kaggle_ltxv-avatar-naive"
+FIG, GEN = ROOT / "report" / "figures", ROOT / "report" / "generated"
+V = ["naive", "base", "fixed", "gated_tracked"]
+NAME = {"naive": "Naive chaining", "base": "+ background hold", "fixed": "+ memory token", "gated_tracked": "+ tracking, best-of-3"}
+SHORT = {"naive": "Naive", "base": "Hold", "fixed": "Memory", "gated_tracked": "Full"}
+MACRO = {"naive": "Naive", "base": "Hold", "fixed": "Mem", "gated_tracked": "Full"}
+STYLE = {"naive": ("#b3382a", "-"), "base": ("#6b7a8f", "--"), "fixed": ("#3d55c4", "-."), "gated_tracked": ("#0b7f72", "-")}
+FPS = 24
+plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "legend.fontsize": 6, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
+                     "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "font.family": "serif"})
+
+
+def load():
+    g = json.loads((GATED / "avatar_results.json").read_text(encoding="utf-8"))["gated_chains"]
+    n = json.loads((NAIVE / "avatar_results.json").read_text(encoding="utf-8"))["naive_chains"] if (NAIVE / "avatar_results.json").exists() else []
+    chains = sorted({r["image"] for r in g}, key=lambda u: int(u.split("#g")[1]))
+    rows = {(r["image"], r["variant"]): r for r in g}
+    rows.update({(r["image"], "naive"): r for r in n})
+    vid = {(r["image"], r["variant"]): GATED / "memory_outputs" / f"gated_{i:03d}.mp4" for i, r in enumerate(g)}
+    vid.update({(r["image"], "naive"): NAIVE / "memory_outputs" / f"naive_{i:03d}.mp4" for i, r in enumerate(n)})
+    return chains, rows, vid, g
+
+
+def frames(path):
+    cap, out = cv2.VideoCapture(str(path)), []
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        out.append(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
+    return out
+
+
+def fig_identity(chains, rows):
+    fig, ax = plt.subplots(figsize=(3.45, 2.25))
+    t = np.arange(len(rows[(chains[0], V[0])]["face_curve"])) / FPS
+    for v in V:
+        c = np.array([rows[(u, v)]["face_curve"] for u in chains])
+        col, ls = STYLE[v]
+        ax.fill_between(t, c.min(0), c.max(0), color=col, alpha=0.13, lw=0)
+        ax.plot(t, c.mean(0), color=col, ls=ls, lw=1.2, label=NAME[v])
+    for s in (3, 6, 9):
+        ax.axvline(s, color="0.6", lw=0.5, ls=":")
+    ax.set_xlabel("time (s); dotted lines are hand-offs"); ax.set_ylabel("face-crop DINOv2 identity")
+    ax.set_xlim(0, 12); ax.legend(loc="lower left", frameon=False, ncol=1)
+    fig.tight_layout(pad=0.3); fig.savefig(FIG / "fig_identity.pdf"); fig.savefig(FIG / "fig_identity.png", dpi=300); plt.close(fig)
+
+
+def fig_ladder(chains, rows):
+    keys = [("face_last", "late identity"), ("face_min", "worst frame"), ("face_heldout", "held-out (ResNet18)")]
+    fig, ax = plt.subplots(figsize=(3.45, 2.1))
+    w = 0.2
+    for j, v in enumerate(V):
+        col, _ = STYLE[v]
+        m = [np.mean([rows[(u, v)][k] for u in chains]) for k, _ in keys]
+        x = np.arange(len(keys)) + (j - (len(V) - 1) / 2) * w
+        ax.bar(x, m, w * 0.92, color=col, label=SHORT[v] if False else NAME[v])
+        for i, (k, _) in enumerate(keys):
+            ax.scatter([x[i]] * len(chains), [rows[(u, v)][k] for u in chains], s=4, color="k", zorder=3, lw=0)
+    ax.set_xticks(range(len(keys))); ax.set_xticklabels([k[1] for k in keys])
+    ax.set_ylim(0.3, 1.0); ax.set_ylabel("identity to frame 0"); ax.legend(frameon=False, ncol=2, loc="upper left", columnspacing=0.8, handlelength=1)
+    fig.tight_layout(pad=0.3); fig.savefig(FIG / "fig_ladder.pdf"); fig.savefig(FIG / "fig_ladder.png", dpi=300); plt.close(fig)
+
+
+def fig_filmstrip(chains, rows, vid, g):
+    u = chains[0]
+    box = [int(round(x)) for x in next(r for r in g if r["image"] == u and r["variant"] == "fixed")["selection"][0]["box"]]
+    x0, y0, x1, y1 = max(box[0], 0), max(box[1], 0), min(box[2], 512), min(box[3], 320)
+    times = [0.0, 3.0, 6.0, 9.0, 11.95]
+    fig, axes = plt.subplots(len(V), len(times), figsize=(7.0, 1.2 * len(V)))
+    for i, v in enumerate(V):
+        fr = frames(vid[(u, v)])
+        for j, t in enumerate(times):
+            f = fr[min(int(round(t * FPS)), len(fr) - 1)]
+            axes[i, j].imshow(f[y0:y1, x0:x1]); axes[i, j].set_xticks([]); axes[i, j].set_yticks([])
+            for s in axes[i, j].spines.values():
+                s.set_visible(False)
+            if i == 0:
+                axes[i, j].set_title(f"{t:.0f} s" if j < len(times) - 1 else "12 s", fontsize=7)
+            if j == 0:
+                axes[i, j].set_ylabel(NAME[v], fontsize=6.5, rotation=90, labelpad=3)
+    fig.tight_layout(pad=0.2, h_pad=0.15, w_pad=0.15); fig.savefig(FIG / "fig_filmstrip.pdf", dpi=200); fig.savefig(FIG / "fig_filmstrip.png", dpi=250); plt.close(fig)
+
+
+def write_tex(chains, rows):
+    def m(v, k):
+        return float(np.mean([rows[(u, v)][k] for u in chains]))
+    lines = ["% generated by scripts/make_report_assets.py -- do not edit"]
+    for v in V:
+        for k, n in [("face_last", "Late"), ("face_min", "Worst"), ("face_heldout", "Held"), ("face_motion", "Motion"), ("bg_drift_end", "Bg")]:
+            lines.append(f"\\newcommand{{\\{MACRO[v]}{n}}}{{{m(v, k):.2f}}}")
+    have = "naive" in V
+    d = lambda a, b, k: m(b, k) - m(a, k)
+    PEND = "[naive run pending]"
+    def nc(name, val):
+        return "\\newcommand{\\" + name + "}{" + str(val) + "}"
+    for k, n in [("face_last", "Late"), ("face_min", "Worst"), ("face_heldout", "Held")]:
+        lines.append(nc("DeltaHold" + n, f"{d('naive', 'base', k):+.2f}" if have else PEND))
+        lines.append(nc("DeltaMem" + n, f"{d('base', 'fixed', k):+.2f}"))
+        lines.append(nc("DeltaFull" + n, f"{d('fixed', 'gated_tracked', k):+.2f}"))
+        lines.append(nc("DeltaTotal" + n, f"{d('naive', 'gated_tracked', k):+.2f}" if have else PEND))
+    if have:
+        lines.append(nc("MotionRatioFull", f"{m('gated_tracked', 'face_motion') / m('naive', 'face_motion'):.2f}"))
+        lines.append(nc("MotionRatioMem", f"{m('fixed', 'face_motion') / m('naive', 'face_motion'):.2f}"))
+        lines.append(nc("NaiveBgStart", f"{np.mean([rows[(u, 'naive')]['bg_drift_mean'] for u in chains]):.1f}"))
+    else:
+        lines += [nc(n, PEND) for n in ("MotionRatioFull", "MotionRatioMem", "NaiveBgStart", "NaiveLate", "NaiveWorst", "NaiveHeld", "NaiveMotion", "NaiveBg")]
+    (GEN / "numbers.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # main table: mean over the 3 chains
+    t = ["\\begin{tabular}{@{}lccccc@{}}", "\\toprule", "Method & Late & Worst & Held-out & Motion & BG drift \\\\", "\\midrule"]
+    for v in V:
+        t.append(f"{NAME[v]} & {m(v, 'face_last'):.2f} & {m(v, 'face_min'):.2f} & {m(v, 'face_heldout'):.2f} & {m(v, 'face_motion'):.3f} & {m(v, 'bg_drift_end'):.1f} \\\\")
+    t += ["\\bottomrule", "\\end{tabular}"]
+    (GEN / "table_main.tex").write_text("\n".join(t) + "\n", encoding="utf-8")
+
+    # per-chain table: late identity and worst frame
+    c = ["\\begin{tabular}{@{}l" + "cc" * len(chains) + "@{}}", "\\toprule",
+         "Method & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{Chain {i + 1}}}" for i in range(len(chains))) + " \\\\",
+         " & " + " & ".join("late & worst" for _ in chains) + " \\\\", "\\midrule"]
+    for v in V:
+        c.append(NAME[v] + " & " + " & ".join(f"{rows[(u, v)]['face_last']:.2f} & {rows[(u, v)]['face_min']:.2f}" for u in chains) + " \\\\")
+    c += ["\\bottomrule", "\\end{tabular}"]
+    (GEN / "table_chains.tex").write_text("\n".join(c) + "\n", encoding="utf-8")
+
+
+def main():
+    FIG.mkdir(parents=True, exist_ok=True); GEN.mkdir(parents=True, exist_ok=True)
+    chains, rows, vid, g = load()
+    if not any(k[1] == "naive" for k in rows):
+        V.remove("naive"); print("NOTE: no naive run found; building without the naive reference")
+    fig_identity(chains, rows); fig_ladder(chains, rows); fig_filmstrip(chains, rows, vid, g); write_tex(chains, rows)
+    print("wrote", sorted(p.name for p in FIG.iterdir()), sorted(p.name for p in GEN.iterdir()))
+
+
+if __name__ == "__main__":
+    main()
