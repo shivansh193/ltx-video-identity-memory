@@ -33,3 +33,22 @@ Caveats: one identity (seeds are not people); 2 chain units; 4 variants tried, n
 fixed face box is a weakness of the method (head leaves it), not of memory.
 
 Files: each run folder has `avatar_results.json` (every row), `avatar_REPORT.md`, the figures and the clips in `memory_outputs/`.
+
+## Run 4: head tracking and identity-gated best-of-3, and the naive baseline (portrait, 3 chains x 12 s) -- `results/kaggle_ltxv-avatar-gated/`, `results/kaggle_ltxv-avatar-naive/`
+Variants share the per-segment seeds; `naive` has no paste and no memory; `base` pastes outside the face box; `fixed` adds the early memory token; `gated_tracked` adds head tracking and best-of-3 selection.
+Mean over the 3 chains (face-crop DINOv2 to frame 0; held-out = ResNet18 on the same crop, never used for selection):
+
+| Variant | Late identity | Worst frame | Held-out | Face motion | BG drift (end) |
+|---|---|---|---|---|---|
+| naive | 0.52 | 0.46 | 0.85 | 0.092 | 71.0 |
+| base | 0.56 | 0.50 | 0.85 | 0.076 | 0.0 |
+| fixed (memory) | 0.77 | 0.50 | 0.91 | 0.079 | 0.0 |
+| gated_tracked | 0.82 | 0.68 | 0.91 | 0.069 | 0.0 |
+
+The memory token carries most of the late-identity gain (+0.20 of +0.29). The background hold makes the background exact and adds +0.04 on average (it is below naive on chain 3). Tracking plus selection adds +0.05 late and +0.18 on the worst frame. Full-method face motion is 0.75 of naive's.
+
+| Claim | Verdict |
+|---|---|
+| C1 tracking and best-of-3 add to memory (+0.05 DINOv2 and +0.01 held-out, majority of chains) | NOT SUPPORTED (0/3; held-out +0.002) |
+
+Caveats: one identity (the 3 chains are seeds of the same face); 2B distilled only; no human ratings; the naive reference was added after the pre-registered runs, so the ablation is descriptive; best-of-3 selects on the DINOv2 score it is scored on.
