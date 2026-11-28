@@ -1,0 +1,9 @@
+pair,clip_A,clip_B,preferred,notes
+0,memory_outputs_smoke/ab_release_astronaut_s42_candidate.mp4,memory_outputs_smoke/ab_release_astronaut_s42_none.mp4,,
+1,memory_outputs_smoke/ab_release_highway_s42_candidate.mp4,memory_outputs_smoke/ab_release_highway_s42_none.mp4,,
+2,memory_outputs_smoke/ab_split_astronaut_s42_none.mp4,memory_outputs_smoke/ab_split_astronaut_s42_candidate.mp4,,
+3,memory_outputs_smoke/ab_split_highway_s42_none.mp4,memory_outputs_smoke/ab_split_highway_s42_candidate.mp4,,
+4,memory_outputs_smoke/ab_noise_astronaut_s42_candidate.mp4,memory_outputs_smoke/ab_noise_astronaut_s42_none.mp4,,
+5,memory_outputs_smoke/ab_noise_highway_s42_none.mp4,memory_outputs_smoke/ab_noise_highway_s42_candidate.mp4,,
+6,memory_outputs_smoke/ab_chain_astronaut_s42_best.mp4,memory_outputs_smoke/ab_chain_astronaut_s42_naive.mp4,,
+7,memory_outputs_smoke/ab_chain_highway_s42_naive.mp4,memory_outputs_smoke/ab_chain_highway_s42_best.mp4,,

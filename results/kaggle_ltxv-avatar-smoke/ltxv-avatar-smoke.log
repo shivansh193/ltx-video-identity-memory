@@ -1,0 +1,193 @@
+[{"stream_name":"stderr","time":8.481880384,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.48194067,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.481945173,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.481947859,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.092668145,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.092694518,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.092699396,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.092703881,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.2242103,"data":"diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt\n"}
+,{"stream_name":"stdout","time":10.295139013,"data":"ltx_baseline written: 18 modules\n"}
+,{"stream_name":"stdout","time":32.276452748,"data":"dependencies installed\n"}
+,{"stream_name":"stdout","time":32.754256788,"data":"CUDA available : True\n"}
+,{"stream_name":"stdout","time":32.838974793,"data":"GPU            : Tesla T4  (compute 7.5)\n"}
+,{"stream_name":"stdout","time":32.838999739,"data":"VRAM           : 14.56 GiB total, 14.46 GiB free\n"}
+,{"stream_name":"stdout","time":32.839004766,"data":"bf16 supported : True   (T4 is Turing: no native bf16 -\u003e use fp16 / LTX-Video 2B there)\n"}
+,{"stream_name":"stdout","time":33.142010797,"data":"Hugging Face: no HF_TOKEN -\u003e anonymous access (fine, just slower)\n"}
+,{"stream_name":"stdout","time":33.764529859,"data":"model=smoke_tiny  steps=3 cfg=1.0  64x64@8fps  smoke=True quick=False\n"}
+,{"stream_name":"stdout","time":33.764557065,"data":"probe segment: 17 frames | chain: 2 x 17 frames = 33 total\n"}
+,{"stream_name":"stdout","time":33.782503743,"data":"parts: ['chains', 'clips'] | images: ['astronaut', 'highway', 'penguin'] | seeds: [42] | chain images: ['astronaut', 'highway']\n"}
+,{"stream_name":"stderr","time":56.089642223,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":56.089673515,"data":"\n"}
+,{"stream_name":"stderr","time":56.089679262,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":56.09048514,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":56.090504593,"data":"\n"}
+,{"stream_name":"stderr","time":56.090509587,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":57.188996498,"data":"[transformers] \u001b[1mT5EncoderModel LOAD REPORT\u001b[0m from: hf-internal-testing/tiny-random-t5\n"}
+,{"stream_name":"stderr","time":57.189025874,"data":"Key            | Status     |  | \n"}
+,{"stream_name":"stderr","time":57.189032054,"data":"---------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":57.189048375,"data":"lm_head.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":57.18907112,"data":"\n"}
+,{"stream_name":"stderr","time":57.189074972,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":57.189078318,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stderr","time":57.189082108,"data":"\n"}
+,{"stream_name":"stderr","time":57.189085276,"data":"[transformers] \u001b[1mT5EncoderModel LOAD REPORT\u001b[0m from: hf-internal-testing/tiny-random-t5\n"}
+,{"stream_name":"stderr","time":57.189088985,"data":"Key            | Status     |  | \n"}
+,{"stream_name":"stderr","time":57.189092113,"data":"---------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":57.189095259,"data":"lm_head.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":57.189098685,"data":"\n"}
+,{"stream_name":"stderr","time":57.189101765,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":57.189104828,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":57.868974688,"data":"loaded in 24.1s | tiny-random (SMOKE_TEST)\n"}
+,{"stream_name":"stdout","time":57.869001177,"data":"transformer: 0.000 B params -\u003e OK\n"}
+,{"stream_name":"stdout","time":57.869006637,"data":"generator device: cpu | execution device: cpu\n"}
+,{"stream_name":"stdout","time":57.912975837,"data":"anchors: {'astronaut': (64, 64), 'highway': (64, 64), 'penguin': (64, 64)} | cpipe: LTXConditionPipeline\n"}
+,{"stream_name":"stderr","time":64.819046903,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":64.819083757,"data":"\n"}
+,{"stream_name":"stderr","time":64.819088745,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":65.002004373,"data":"[clips] planned generations: 9  (~6 min at ~40s each; estimate, never timed)\n"}
+,{"stream_name":"stdout","time":65.248230649,"data":"[clips] astronaut#s42 plain: 0s  rss=1.6GB  gpu_peak=0.1GB\n"}
+,{"stream_name":"stdout","time":65.449950004,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stderr","time":65.748484563,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":65.748538667,"data":"\n"}
+,{"stream_name":"stderr","time":65.748543703,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":65.981044486,"data":"[clips] astronaut#s42 pin: 0s  rss=1.6GB  gpu_peak=0.1GB\n"}
+,{"stream_name":"stderr","time":69.817218978,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":69.817247181,"data":"\n"}
+,{"stream_name":"stderr","time":69.817257866,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stdout","time":70.053324302,"data":"[clips] highway#s42 plain: 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stdout","time":70.464481571,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stderr","time":70.466243278,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":70.466265201,"data":"\n"}
+,{"stream_name":"stderr","time":70.466270389,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stdout","time":70.706262146,"data":"[clips] highway#s42 pin: 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stderr","time":73.465736752,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":73.465767924,"data":"\n"}
+,{"stream_name":"stderr","time":73.465772455,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":73.706722052,"data":"[clips] penguin#s42 plain: 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stdout","time":74.137553823,"data":"   change mask: 100.0% of the frame  \u003c- covers most of the frame: the camera/background moved, this is not an avatar clip\n"}
+,{"stream_name":"stderr","time":74.139855128,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":74.139876823,"data":"\n"}
+,{"stream_name":"stderr","time":74.139903843,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":74.38650558,"data":"[clips] penguin#s42 pin: 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stdout","time":76.927771315,"data":"            image    variant  bg_drift_mean  bg_drift_end  changed_frac  region_motion  seam_ratio  mask_area  dino_late\n"}
+,{"stream_name":"stdout","time":76.927798047,"data":"0   astronaut#s42      plain            0.0           0.0         0.999          2.364         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927814735,"data":"1   astronaut#s42  composite            0.0           0.0         0.999          2.364         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927819279,"data":"2   astronaut#s42   pin_only            0.0           0.0         0.999          2.364         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927823166,"data":"3   astronaut#s42        pin            0.0           0.0         0.999          2.364         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927826985,"data":"4     highway#s42      plain            0.0           0.0         0.999          2.278         NaN        1.0      0.198\n"}
+,{"stream_name":"stdout","time":76.927830907,"data":"5     highway#s42  composite            0.0           0.0         0.999          2.278         NaN        1.0      0.198\n"}
+,{"stream_name":"stdout","time":76.927834314,"data":"6     highway#s42   pin_only            0.0           0.0         0.999          2.278         NaN        1.0      0.198\n"}
+,{"stream_name":"stdout","time":76.927837718,"data":"7     highway#s42        pin            0.0           0.0         0.999          2.278         NaN        1.0      0.198\n"}
+,{"stream_name":"stdout","time":76.927841202,"data":"8     penguin#s42      plain            0.0           0.0         0.993          2.351         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927844547,"data":"9     penguin#s42  composite            0.0           0.0         0.993          2.351         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927848035,"data":"10    penguin#s42   pin_only            0.0           0.0         0.993          2.351         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927851845,"data":"11    penguin#s42        pin            0.0           0.0         0.993          2.351         NaN        1.0      0.175\n"}
+,{"stream_name":"stdout","time":76.927855393,"data":"\n"}
+,{"stream_name":"stdout","time":76.927863807,"data":"means over units:\n"}
+,{"stream_name":"stdout","time":76.927866729,"data":"           bg_drift_mean  changed_frac  dino_late  region_motion\n"}
+,{"stream_name":"stdout","time":76.927869032,"data":"variant                                                         \n"}
+,{"stream_name":"stdout","time":76.927871305,"data":"composite            0.0         0.997      0.183          2.331\n"}
+,{"stream_name":"stdout","time":76.92787351,"data":"pin                  0.0         0.997      0.183          2.331\n"}
+,{"stream_name":"stdout","time":76.927905303,"data":"pin_only             0.0         0.997      0.183          2.331\n"}
+,{"stream_name":"stdout","time":76.927912295,"data":"plain                0.0         0.997      0.183          2.331\n"}
+,{"stream_name":"stdout","time":77.230325792,"data":"[chains] planned generations: 16  (~7 min at ~28s each; estimate, never timed)\n"}
+,{"stream_name":"stderr","time":77.235871224,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":77.235923302,"data":"\n"}
+,{"stream_name":"stderr","time":77.23593121,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":77.757712441,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":77.757750965,"data":"\n"}
+,{"stream_name":"stderr","time":77.757755904,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":77.999069477,"data":"[chains] astronaut naive (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stderr","time":78.273722561,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":78.273752528,"data":"\n"}
+,{"stream_name":"stderr","time":78.273756967,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":78.783670185,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":78.78370089,"data":"\n"}
+,{"stream_name":"stderr","time":78.783706877,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":79.312225918,"data":"[chains] astronaut avatar_composite (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stderr","time":79.314679859,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":79.314703273,"data":"\n"}
+,{"stream_name":"stderr","time":79.314708049,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":79.965758971,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":79.965805445,"data":"\n"}
+,{"stream_name":"stderr","time":79.965811524,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":80.466841494,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":80.46686489,"data":"\n"}
+,{"stream_name":"stderr","time":80.46686838,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":81.152114036,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stderr","time":81.152159687,"data":"\n"}
+,{"stream_name":"stderr","time":81.152165395,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']\n"}
+,{"stream_name":"stdout","time":81.383607572,"data":"[chains] astronaut avatar_pin (33 frames): 1s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stdout","time":81.583516497,"data":"   [astronaut] chain region (union of every segment mask): 100.0% of the frame\n"}
+,{"stream_name":"stdout","time":82.956624469,"data":"[astronaut] naive             identity(last) 0.178 | region motion 2.33 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":84.242992989,"data":"[astronaut] avatar_composite  identity(last) 0.178 | region motion 2.33 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":85.921607284,"data":"[astronaut] avatar_pin        identity(last) 0.178 | region motion 2.33 | bg drift end 0.00\n"}
+,{"stream_name":"stderr","time":85.924099904,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":85.924122461,"data":"\n"}
+,{"stream_name":"stderr","time":85.92412727,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":86.419652316,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":86.419683866,"data":"\n"}
+,{"stream_name":"stderr","time":86.419687699,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stdout","time":86.924478228,"data":"[chains] highway naive (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stderr","time":86.926514078,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":86.926550587,"data":"\n"}
+,{"stream_name":"stderr","time":86.926555031,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":87.437854494,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":87.437905881,"data":"\n"}
+,{"stream_name":"stderr","time":87.437914961,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stdout","time":87.951949367,"data":"[chains] highway avatar_composite (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stderr","time":87.954247135,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":87.954267678,"data":"\n"}
+,{"stream_name":"stderr","time":87.954272973,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":88.608593669,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":88.60862727,"data":"\n"}
+,{"stream_name":"stderr","time":88.608650008,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":89.114639242,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":89.114666482,"data":"\n"}
+,{"stream_name":"stderr","time":89.11469873,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":89.742001392,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stderr","time":89.742033115,"data":"\n"}
+,{"stream_name":"stderr","time":89.742077555,"data":"The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']\n"}
+,{"stream_name":"stdout","time":89.972288221,"data":"[chains] highway avatar_pin (33 frames): 1s  rss=1.8GB  gpu_peak=0.2GB\n"}
+,{"stream_name":"stdout","time":90.172622895,"data":"   [highway] chain region (union of every segment mask): 100.0% of the frame\n"}
+,{"stream_name":"stdout","time":91.526427094,"data":"[highway] naive             identity(last) 0.200 | region motion 2.29 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":92.809319386,"data":"[highway] avatar_composite  identity(last) 0.200 | region motion 2.29 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":94.225239314,"data":"[highway] avatar_pin        identity(last) 0.200 | region motion 2.29 | bg drift end 0.00\n"}
+,{"stream_name":"stdout","time":94.443906172,"data":"=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===\n"}
+,{"stream_name":"stdout","time":94.443933921,"data":"A1  INCONCLUSIVE   Pinning the background during denoising beats pasting it back afterwards\n"}
+,{"stream_name":"stdout","time":94.443939369,"data":"      pasting left no visible seam to improve on\n"}
+,{"stream_name":"stdout","time":94.443943792,"data":"A2  NOT SUPPORTED  Only the required pixels change, and the motion inside them survives\n"}
+,{"stream_name":"stdout","time":94.443947909,"data":"      changed pixels x1.00 of the unconstrained clip (\u003c= 0.5x on 0/3); worst-unit background drift 0.00; worst-unit region motion kept 1.00\n"}
+,{"stream_name":"stdout","time":94.443953335,"data":"A3  NOT SUPPORTED  Avatar chaining beats naive chaining on identity at matched motion, with a held background\n"}
+,{"stream_name":"stdout","time":94.443958383,"data":"      avatar_composite: 0/2 units pass, gain +0.000, region motion x1.00, bg drift x0.00; avatar_pin: 0/2 units pass, gain +0.000, region motion x1.00, bg drift x0.00\n"}
+,{"stream_name":"stdout","time":94.443963478,"data":"\n"}
+,{"stream_name":"stdout","time":94.443967249,"data":"Caution: clip units = 3, chain units = 2 -- a pilot. Look at the clips before believing any verdict.\n"}
+,{"stream_name":"stdout","time":94.443971458,"data":"\n"}
+,{"stream_name":"stdout","time":94.443975286,"data":"clip means per variant:\n"}
+,{"stream_name":"stdout","time":94.443979137,"data":"           bg_drift_mean  changed_frac  region_motion  seam_ratio  dino_late  mask_area\n"}
+,{"stream_name":"stdout","time":94.443983341,"data":"variant                                                                                \n"}
+,{"stream_name":"stdout","time":94.443987341,"data":"plain                0.0         0.997          2.331         NaN      0.183        1.0\n"}
+,{"stream_name":"stdout","time":94.443991513,"data":"composite            0.0         0.997          2.331         NaN      0.183        1.0\n"}
+,{"stream_name":"stdout","time":94.443995784,"data":"pin_only             0.0         0.997          2.331         NaN      0.183        1.0\n"}
+,{"stream_name":"stdout","time":94.444000037,"data":"pin                  0.0         0.997          2.331         NaN      0.183        1.0\n"}
+,{"stream_name":"stdout","time":94.444004133,"data":"worst-unit region-motion kept vs plain, per variant:\n"}
+,{"stream_name":"stdout","time":94.444008321,"data":"           worst_unit_keep\n"}
+,{"stream_name":"stdout","time":94.444012313,"data":"variant                   \n"}
+,{"stream_name":"stdout","time":94.444016202,"data":"plain                  1.0\n"}
+,{"stream_name":"stdout","time":94.444020361,"data":"composite              1.0\n"}
+,{"stream_name":"stdout","time":94.444045019,"data":"pin_only               1.0\n"}
+,{"stream_name":"stdout","time":94.444049637,"data":"pin                    1.0\n"}
+,{"stream_name":"stdout","time":95.898818523,"data":"\n"}
+,{"stream_name":"stdout","time":95.898843648,"data":"blind A/B sheet: memory_outputs_smoke/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.\n"}
+,{"stream_name":"stdout","time":95.898848895,"data":"\n"}
+,{"stream_name":"stdout","time":95.898852617,"data":"wrote avatar_results_smoke.json and avatar_REPORT_smoke.md\n"}
+,{"stream_name":"stderr","time":101.963408405,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":101.963436018,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":102.11231825,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":102.112346313,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":102.870005438,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":102.9875884,"data":"[NbConvertApp] Writing 358083 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":105.487466342,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":106.153782245,"data":"[NbConvertApp] Writing 818367 bytes to __results__.html\n"}
+]

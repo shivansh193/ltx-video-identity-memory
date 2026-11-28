@@ -1,0 +1,4 @@
+0: clip astronaut#s42: pin vs plain
+1: clip highway#s42: pin vs plain
+2: chain astronaut: avatar_pin vs naive
+3: chain highway: avatar_pin vs naive

@@ -1,0 +1,120 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 18 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=smoke_tiny  steps=3 cfg=1.0  64x64@8fps  smoke=True quick=False
+probe segment: 17 frames | chain: 2 x 17 frames = 33 total
+parts: ['chains', 'clips'] | images: ['astronaut', 'highway', 'penguin'] | seeds: [42] | chain images: ['astronaut', 'highway']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] [1mT5EncoderModel LOAD REPORT[0m from: hf-internal-testing/tiny-random-t5
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+loaded in 24.1s | tiny-random (SMOKE_TEST)
+transformer: 0.000 B params -> OK
+generator device: cpu | execution device: cpu
+anchors: {'astronaut': (64, 64), 'highway': (64, 64), 'penguin': (64, 64)} | cpipe: LTXConditionPipeline
+[clips] planned generations: 9  (~6 min at ~40s each; estimate, never timed)
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+[clips] astronaut#s42 plain: 0s  rss=1.6GB  gpu_peak=0.1GB
+   change mask: 100.0% of the frame  <- covers most of the frame: the camera/background moved, this is not an avatar clip
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+[clips] astronaut#s42 pin: 0s  rss=1.6GB  gpu_peak=0.1GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+[clips] highway#s42 plain: 0s  rss=1.8GB  gpu_peak=0.2GB
+   change mask: 100.0% of the frame  <- covers most of the frame: the camera/background moved, this is not an avatar clip
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+[clips] highway#s42 pin: 0s  rss=1.8GB  gpu_peak=0.2GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']
+[clips] penguin#s42 plain: 0s  rss=1.8GB  gpu_peak=0.2GB
+   change mask: 100.0% of the frame  <- covers most of the frame: the camera/background moved, this is not an avatar clip
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['penguin stands in the snow, blinks, turns its head slightly and flaps its small wings a little, static camera, the snowy background stays perfectly still, photorealistic']
+[clips] penguin#s42 pin: 0s  rss=1.8GB  gpu_peak=0.2GB
+            image    variant  bg_drift_mean  bg_drift_end  changed_frac  region_motion  seam_ratio  mask_area  dino_late
+0   astronaut#s42      plain            0.0           0.0         0.999          2.364         NaN        1.0      0.175
+1   astronaut#s42  composite            0.0           0.0         0.999          2.364         NaN        1.0      0.175
+2   astronaut#s42   pin_only            0.0           0.0         0.999          2.364         NaN        1.0      0.175
+3   astronaut#s42        pin            0.0           0.0         0.999          2.364         NaN        1.0      0.175
+4     highway#s42      plain            0.0           0.0         0.999          2.278         NaN        1.0      0.198
+5     highway#s42  composite            0.0           0.0         0.999          2.278         NaN        1.0      0.198
+6     highway#s42   pin_only            0.0           0.0         0.999          2.278         NaN        1.0      0.198
+7     highway#s42        pin            0.0           0.0         0.999          2.278         NaN        1.0      0.198
+8     penguin#s42      plain            0.0           0.0         0.993          2.351         NaN        1.0      0.175
+9     penguin#s42  composite            0.0           0.0         0.993          2.351         NaN        1.0      0.175
+10    penguin#s42   pin_only            0.0           0.0         0.993          2.351         NaN        1.0      0.175
+11    penguin#s42        pin            0.0           0.0         0.993          2.351         NaN        1.0      0.175
+
+means over units:
+           bg_drift_mean  changed_frac  dino_late  region_motion
+variant                                                         
+composite            0.0         0.997      0.183          2.331
+pin                  0.0         0.997      0.183          2.331
+pin_only             0.0         0.997      0.183          2.331
+plain                0.0         0.997      0.183          2.331
+[chains] planned generations: 16  (~7 min at ~28s each; estimate, never timed)
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+[chains] astronaut naive (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+[chains] astronaut avatar_composite (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['orange NASA flight suit stands in front of an American flag, smiles warmly, blinks and speaks, her head turns slightly, subtle natural movement of the head and shoulders, static camera, the background stays perfectly still, photorealistic']
+[chains] astronaut avatar_pin (33 frames): 1s  rss=1.8GB  gpu_peak=0.2GB
+   [astronaut] chain region (union of every segment mask): 100.0% of the frame
+[astronaut] naive             identity(last) 0.178 | region motion 2.33 | bg drift end 0.00
+[astronaut] avatar_composite  identity(last) 0.178 | region motion 2.33 | bg drift end 0.00
+[astronaut] avatar_pin        identity(last) 0.178 | region motion 2.33 | bg drift end 0.00
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+[chains] highway naive (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+[chains] highway avatar_composite (33 frames): 0s  rss=1.8GB  gpu_peak=0.2GB
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+The following part of your input was truncated because `max_sequence_length` is set to  16 tokens: ['es slowly along an empty highway under a blue sky, static camera, the scenery stays perfectly still']
+[chains] highway avatar_pin (33 frames): 1s  rss=1.8GB  gpu_peak=0.2GB
+   [highway] chain region (union of every segment mask): 100.0% of the frame
+[highway] naive             identity(last) 0.200 | region motion 2.29 | bg drift end 0.00
+[highway] avatar_composite  identity(last) 0.200 | region motion 2.29 | bg drift end 0.00
+[highway] avatar_pin        identity(last) 0.200 | region motion 2.29 | bg drift end 0.00
+=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===
+A1  INCONCLUSIVE   Pinning the background during denoising beats pasting it back afterwards
+      pasting left no visible seam to improve on
+A2  NOT SUPPORTED  Only the required pixels change, and the motion inside them survives
+      changed pixels x1.00 of the unconstrained clip (<= 0.5x on 0/3); worst-unit background drift 0.00; worst-unit region motion kept 1.00
+A3  NOT SUPPORTED  Avatar chaining beats naive chaining on identity at matched motion, with a held background
+      avatar_composite: 0/2 units pass, gain +0.000, region motion x1.00, bg drift x0.00; avatar_pin: 0/2 units pass, gain +0.000, region motion x1.00, bg drift x0.00
+
+Caution: clip units = 3, chain units = 2 -- a pilot. Look at the clips before believing any verdict.
+
+clip means per variant:
+           bg_drift_mean  changed_frac  region_motion  seam_ratio  dino_late  mask_area
+variant                                                                                
+plain                0.0         0.997          2.331         NaN      0.183        1.0
+composite            0.0         0.997          2.331         NaN      0.183        1.0
+pin_only             0.0         0.997          2.331         NaN      0.183        1.0
+pin                  0.0         0.997          2.331         NaN      0.183        1.0
+worst-unit region-motion kept vs plain, per variant:
+           worst_unit_keep
+variant                   
+plain                  1.0
+composite              1.0
+pin_only               1.0
+pin                    1.0
+
+blind A/B sheet: memory_outputs_smoke/human_rating_sheet.csv (4 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.
+
+wrote avatar_results_smoke.json and avatar_REPORT_smoke.md

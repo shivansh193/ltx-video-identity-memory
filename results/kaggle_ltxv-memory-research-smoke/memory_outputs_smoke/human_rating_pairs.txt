@@ -1,0 +1,8 @@
+0: release: early@1.0|win0.00-0.50 vs none (astronaut#s42)
+1: release: early@1.0|win0.00-0.50 vs none (highway#s42)
+2: split: future@1.0|dc1.0|ac0.0 vs none (astronaut#s42)
+3: split: future@1.0|dc1.0|ac0.0 vs none (highway#s42)
+4: noise: early@0.5|n0.15 vs none|n0.15 (astronaut#s42)
+5: noise: early@0.5|n0.15 vs none|n0.15 (highway#s42)
+6: chains: anchor_fixed vs naive (astronaut#s42)
+7: chains: anchor_fixed+damp vs naive (highway#s42)

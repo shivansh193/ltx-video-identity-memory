@@ -1,0 +1,65 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 18 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['gated'] | images: ['portrait', 'cat'] | seeds: [42, 123] | chain images: ['portrait', 'cat']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 188.8s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+avatar anchors: {'cat': (512, 320), 'portrait': (512, 320)}
+clips skipped (not in RUN_PARTS)
+chains skipped (not in RUN_PARTS)
+facemem skipped (not in RUN_PARTS)
+[gated chains] planned generations: 108  (~50 min at ~28s each; estimate, never timed)
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+  0%|          | 0.00/44.7M [00:00<?, ?B/s] 38%|███▊      | 17.1M/44.7M [00:00<00:00, 179MB/s] 77%|███████▋  | 34.2M/44.7M [00:00<00:00, 176MB/s]100%|██████████| 44.7M/44.7M [00:00<00:00, 190MB/s]
+[gated] portrait#g0 base: face DINO 0.628 held-out 0.865 motion 0.069 det-identity 0.628 (detected 100%): 115s  rss=27.9GB  gpu_peak=14.4GB
+[gated] portrait#g0 fixed: face DINO 0.789 held-out 0.903 motion 0.079 det-identity 0.784 (detected 100%): 98s  rss=27.9GB  gpu_peak=14.4GB
+[gated] portrait#g0 tracked: face DINO 0.802 held-out 0.902 motion 0.081 det-identity 0.805 (detected 100%): 99s  rss=27.9GB  gpu_peak=14.4GB
+[gated] portrait#g0 gated: face DINO 0.783 held-out 0.909 motion 0.080 det-identity 0.753 (detected 100%): 300s  rss=27.9GB  gpu_peak=14.4GB
+[gated] portrait#g0 gated_tracked: face DINO 0.797 held-out 0.914 motion 0.084 det-identity 0.797 (detected 100%): 302s  rss=27.9GB  gpu_peak=14.4GB
+[gated] portrait#g100 base: face DINO 0.475 held-out 0.828 motion 0.088 det-identity 0.474 (detected 100%): 99s  rss=28.0GB  gpu_peak=14.4GB
+[gated] portrait#g100 fixed: face DINO 0.669 held-out 0.893 motion 0.095 det-identity 0.699 (detected 100%): 100s  rss=28.0GB  gpu_peak=14.4GB
+[gated] portrait#g100 tracked: face DINO 0.733 held-out 0.903 motion 0.108 det-identity 0.768 (detected 100%): 100s  rss=28.0GB  gpu_peak=14.4GB
+[gated] portrait#g100 gated: face DINO 0.816 held-out 0.917 motion 0.064 det-identity 0.842 (detected 100%): 301s  rss=28.0GB  gpu_peak=14.4GB
+[gated] portrait#g100 gated_tracked: face DINO 0.842 held-out 0.934 motion 0.061 det-identity 0.87 (detected 100%): 302s  rss=28.0GB  gpu_peak=14.4GB
+[gated] portrait#g200 base: face DINO 0.590 held-out 0.867 motion 0.072 det-identity 0.616 (detected 100%): 100s  rss=28.2GB  gpu_peak=14.4GB
+[gated] portrait#g200 fixed: face DINO 0.846 held-out 0.926 motion 0.063 det-identity 0.837 (detected 100%): 101s  rss=28.2GB  gpu_peak=14.4GB
+[gated] portrait#g200 tracked: face DINO 0.751 held-out 0.903 motion 0.074 det-identity 0.8 (detected 100%): 102s  rss=28.2GB  gpu_peak=14.4GB
+[gated] portrait#g200 gated: face DINO 0.797 held-out 0.896 motion 0.058 det-identity 0.824 (detected 100%): 305s  rss=28.2GB  gpu_peak=14.4GB
+[gated] portrait#g200 gated_tracked: face DINO 0.808 held-out 0.879 motion 0.062 det-identity 0.852 (detected 100%): 305s  rss=28.2GB  gpu_peak=14.4GB
+               face_last  face_heldout  face_min  face_motion  face_det_rate  bg_drift_mean
+variant                                                                                    
+base               0.565         0.853     0.500        0.076            1.0          0.002
+fixed              0.768         0.907     0.496        0.079            1.0          0.001
+tracked            0.762         0.903     0.528        0.088            1.0          0.000
+gated              0.799         0.907     0.705        0.067            1.0          0.001
+gated_tracked      0.816         0.909     0.680        0.069            1.0          0.000
+=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===
+A1  INCONCLUSIVE   Pinning the background during denoising beats pasting it back afterwards
+      only 0 unit(s) < 3
+A2  INCONCLUSIVE   Only the required pixels change, and the motion inside them survives
+      only 0 unit(s) < 3
+A3  INCONCLUSIVE   Avatar chaining beats naive chaining on identity at matched motion, with a held background
+      only 0 chain unit(s) < 2
+C1  NOT SUPPORTED  Head tracking and identity-gated selection improve the chained face beyond a fixed box with memory
+      base: 0/3 pass, DINO -0.203, held-out -0.054, face motion x0.98; gated: 0/3 pass, DINO +0.031, held-out +0.000, face motion x0.87; gated_tracked: 0/3 pass, DINO +0.048, held-out +0.002, face motion x0.90; tracked: 0/3 pass, DINO -0.006, held-out -0.005, face motion x1.11
+
+Caution: clip units = 0, chain units = 0, face-memory units = 0 (chains 0), gated chain units = 3 (ONE identity, seeds are not people) -- a pilot. Look at the clips before believing any verdict.
+
+blind A/B sheet: memory_outputs/human_rating_sheet.csv (3 pairs). Rate BEFORE opening *_KEY.csv; human_rating_pairs.txt names the variants -- read it afterwards.
+
+wrote avatar_results.json and avatar_REPORT.md
