@@ -163,7 +163,7 @@ def test_avatar_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     chains = {(r["image"], r["variant"]): r for r in res["chains"]}
     assert {v for _, v in chains} == {"naive", "avatar_composite", "avatar_pin"}
     assert all(r["bg_drift_end"] < 1.0 for (i, v), r in chains.items() if v != "naive"), [(k, r["bg_drift_end"]) for k, r in chains.items()]
-    assert [h["id"] for h in res["verdicts"]] == ["A1", "A2", "A3", "B1", "B2"]
+    assert [h["id"] for h in res["verdicts"]] == ["A1", "A2", "A3", "B1", "B2", "C1"]
     # face box + memory: every variant ran, memory variants really carried extra tokens, the base did not, rows have the face metrics
     fc = res["face_clips"]
     assert {r["variant"] for r in fc} == {"base", "past1.0", "past0.5", "early1.0", "early0.5"}, {r["variant"] for r in fc}
@@ -171,4 +171,12 @@ def test_avatar_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     assert all({"face_late", "face_motion", "bg_drift_mean"} <= set(r) for r in fc)
     assert all(r["bg_drift_mean"] < 1.0 for r in fc)                                # pasted outside the face box
     assert {r["variant"] for r in res["face_chains"]} == {"base", "past1.0", "early1.0"}
+    # tracked + gated chains: every variant ran, candidates were really compared, the held-out metric exists, the paste held the background
+    gc = res["gated_chains"]
+    assert {r["variant"] for r in gc} == {"base", "fixed", "tracked", "gated", "gated_tracked"}, {r["variant"] for r in gc}
+    assert all("face_heldout" in r and "face_last" in r and r["selection"] for r in gc)
+    nc = res["naive_chains"]
+    assert nc and all(r["variant"] == "naive" and "face_last" in r and "whole_last" in r for r in nc)
+    assert all(len(seg["ident"]) == 2 for r in gc if r["variant"] == "gated" for seg in r["selection"])
+    assert all(len(seg["ident"]) == 1 for r in gc if r["variant"] == "fixed" for seg in r["selection"])
     assert "WARNING: the pin ran" not in p.stdout

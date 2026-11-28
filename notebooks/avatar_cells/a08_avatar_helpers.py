@@ -4,7 +4,7 @@ import pandas as pd
 from ltx_baseline.avatar import (LatentPin, avatar_metrics, background_curve, box_mask, change_mask, composite, face_box,
                                  mask_area, static_latents, token_weights)
 from ltx_baseline.avatar_hypotheses import (a1_pin_beats_paste, a2_required_pixels_only, a3_avatar_chains, b1_face_memory,
-                                             b2_face_memory_chains)
+                                             b2_face_memory_chains, c1_gated_tracked_chains)
 from ltx_baseline.eval_dino import _embed_dino, dino_similarity_curve
 from ltx_baseline.eval_features import anchor_similarity_curve
 from ltx_baseline.memory_eval import late_mean

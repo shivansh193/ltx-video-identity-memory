@@ -7,12 +7,15 @@ import matplotlib.pyplot as plt
 report = [a1_pin_beats_paste(av_rows), a2_required_pixels_only(av_rows), a3_avatar_chains(av_chain_rows)]
 if fm_rows or fm_chain_rows or "facemem" in AV_RUN:
     report += [b1_face_memory(fm_rows), b2_face_memory_chains(fm_chain_rows)]
+if gt_rows or "gated" in AV_RUN:
+    report += [c1_gated_tracked_chains(gt_rows)]
 print("=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===")
 for h in report:
     print(f"{h['id']}  {h['verdict']:<14} {h['claim']}\n      {h['evidence']}")
 n_units, n_chain = len({r["image"] for r in av_rows}), len({r["image"] for r in av_chain_rows})
+n_gt = len({r["image"] for r in gt_rows})
 n_fm, n_fmc = len({r["image"] for r in fm_rows}), len({r["image"] for r in fm_chain_rows})
-caution = (f"\nCaution: clip units = {n_units}, chain units = {n_chain}, face-memory units = {n_fm} (chains {n_fmc}; ONE identity, seeds are not people) "
+caution = (f"\nCaution: clip units = {n_units}, chain units = {n_chain}, face-memory units = {n_fm} (chains {n_fmc}), gated chain units = {n_gt} (ONE identity, seeds are not people) "
            "-- a pilot. Look at the clips before believing any verdict.")
 print(caution)
 
@@ -77,8 +80,21 @@ if fm_chain_rows:
         axes[0, i].set_xlabel("time (s)")
     plt.tight_layout(); plt.savefig(OUT_DIR / "avatar_face_chains.png", dpi=110); plt.show()
 
+# ---- tracked + gated chains: face-crop identity over time, DINO (selected on) and ResNet (held out) ----
+if gt_rows:
+    gunits = sorted({r["image"] for r in gt_rows})
+    fig, axes = plt.subplots(1, len(gunits), figsize=(5.5 * len(gunits), 3.2), squeeze=False)
+    for i, cu in enumerate(gunits):
+        for r in (x for x in gt_rows if x["image"] == cu):
+            axes[0, i].plot([k / FPS for k in range(len(r["face_curve"]))], r["face_curve"], label=r["variant"])
+        axes[0, i].set_title(f"{cu}: face-crop DINO identity", fontsize=8); axes[0, i].grid(alpha=.3); axes[0, i].legend(fontsize=7)
+    plt.tight_layout(); plt.savefig(OUT_DIR / "avatar_gated_chains.png", dpi=110); plt.show()
+
 # ---- blind A/B sheet: pinned vs plain per clip unit, avatar chain vs naive per chain image ----
 pairs, pair_desc = [], []
+for cu in sorted({u for u, _ in gt_paths}):
+    if (cu, "gated_tracked") in gt_paths and (cu, "fixed") in gt_paths:
+        pairs.append((gt_paths[(cu, "gated_tracked")], gt_paths[(cu, "fixed")])); pair_desc.append(f"gated chain {cu}: gated_tracked vs fixed")
 for u in sorted({u for u, _ in fm_paths if "#c" not in u})[:2]:
     if (u, "past1.0") in fm_paths and (u, "base") in fm_paths:
         pairs.append((fm_paths[(u, "past1.0")], fm_paths[(u, "base")])); pair_desc.append(f"face clip {u}: past1.0 memory vs no memory")
@@ -107,7 +123,7 @@ suffix = "_smoke" if SMOKE_TEST else ""
 results = {"meta": {"smoke": SMOKE_TEST, "quick": QUICK, "model": MODEL_CFG.get("label"), "steps": NUM_STEPS, "fps": FPS,
                     "resolution": f"{IMG_W}x{IMG_H}", "threshold": AV_THRESH, "units": n_units, "chain_units": n_chain,
                     "identity": "dino" if USE_DINO else "resnet", "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"},
-           "clips": _clean(av_rows), "chains": _clean(av_chain_rows), "face_clips": _clean(fm_rows), "face_chains": _clean(fm_chain_rows),
+           "clips": _clean(av_rows), "chains": _clean(av_chain_rows), "face_clips": _clean(fm_rows), "face_chains": _clean(fm_chain_rows), "gated_chains": _clean(gt_rows), "naive_chains": _clean(nv_rows),
            "verdicts": report}
 with open(f"avatar_results{suffix}.json", "w", encoding="utf-8") as fh:
     json.dump(results, fh, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))

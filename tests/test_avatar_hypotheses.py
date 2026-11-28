@@ -72,3 +72,19 @@ def test_b2_chains_need_two_units_and_a_bigger_gain():
     assert r["verdict"] == SUPPORTED and r["details"]["best"] == "past1.0"
     assert b2_face_memory_chains([x for x in rows if x["variant"] != "past1.0"])["verdict"] == NOT_SUPPORTED
     assert b2_face_memory_chains([x for x in rows if x["image"] == "a"])["verdict"] == INCONCLUSIVE
+
+
+def gchain(u, variant, dino, held, motion=1.0):
+    return {"image": u, "variant": variant, "kind": "chain", "face_last": dino, "face_heldout": held, "face_motion": motion}
+
+
+def test_c1_needs_dino_and_heldout_gain_with_motion_kept():
+    from ltx_baseline.avatar_hypotheses import c1_gated_tracked_chains
+    rows = []
+    for u in ("a", "b", "c"):
+        rows += [gchain(u, "fixed", 0.60, 0.80), gchain(u, "gated_tracked", 0.70, 0.84, 0.9), gchain(u, "overfit", 0.75, 0.79, 1.0),
+                 gchain(u, "frozen", 0.9, 0.9, 0.1)]
+    r = c1_gated_tracked_chains(rows)
+    assert r["verdict"] == SUPPORTED and r["details"]["best"] == "gated_tracked"       # 'overfit' wins DINO only, 'frozen' loses motion
+    assert c1_gated_tracked_chains([x for x in rows if x["variant"] in ("fixed", "overfit", "frozen")])["verdict"] == NOT_SUPPORTED
+    assert c1_gated_tracked_chains([x for x in rows if x["image"] != "c"])["verdict"] == INCONCLUSIVE

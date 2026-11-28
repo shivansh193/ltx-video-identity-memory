@@ -152,6 +152,9 @@ AVATAR_MANIFEST = [
     ("md_inline", "## 4b. Face box + memory tokens\n\nBackground pasted back to frame 0; frame 0 re-injected as a memory token to hold the face itself. "
                   "Scored on the face crop (DINOv2) and on flow inside the box. B1 / B2. Part `facemem`."),
     ("acode", "a11_facemem.py"),
+    ("md_inline", "## 4c. Tracked and gated face chains\n\nThe region follows the head; each segment keeps the best of N candidates by face identity "
+                  "(motion floor, head inside). Judged on a held-out metric too. C1. Part `gated`."),
+    ("acode", "a13_gated.py"),
     ("md_inline", "## 5. Verdicts\n\nPre-registered rules (`ltx_baseline/avatar_hypotheses.py`) turn the numbers into SUPPORTED / NOT SUPPORTED / INCONCLUSIVE."),
     ("acode", "a14_eval.py"),
 ]

@@ -9,6 +9,8 @@
 
   B1  Face + memory: with everything outside a face box pasted back to frame 0, a memory token raises the identity of the face itself
       (face-crop DINOv2) without freezing the face. B2: the same along a chain.
+  C1  Tracked + gated: the face region follows the head and each segment keeps the best of N candidates by face identity (motion floor,
+      head inside region); judged on a held-out identity metric as well, because selection optimises the DINO score itself.
 Common rules: a unit is an (image, seed) pair (chain unit: an image); "keeps motion" means >= MOTION_FLOOR of the comparison clip's
 motion inside the same region on EVERY unit; fewer than MIN_UNITS units -> INCONCLUSIVE whatever the numbers say.
 Rows are plain dicts: image (unit id), variant, bg_drift_mean, changed_frac, region_motion, seam_ratio, dino_late (clips);
@@ -112,6 +114,36 @@ def b2_face_memory_chains(chain_rows, base="base"):
     ev = "; ".join(f"{v}: {d['passes']}/{d['n']} units pass, face identity {d['gain']:+.3f}, face motion x{d['keep']:.2f}" for v, d in out.items())
     best = max(winners, key=lambda v: winners[v]["gain"]) if winners else None
     return _result("B2", claim, rule, SUPPORTED if winners else NOT_SUPPORTED, ev, best=best)
+
+
+C_DINO_GAIN, C_HELDOUT_GAIN, MIN_C_UNITS = 0.05, 0.01, 3
+
+
+def c1_gated_tracked_chains(chain_rows, base="fixed"):
+    rule = (f"on >= {MIN_C_UNITS} chain units, a variant (head tracking and/or best-of-N face-identity selection) ends >= {C_DINO_GAIN} above the "
+            f"`{base}` chain on face-crop DINOv2 (the metric selection used) AND >= {C_HELDOUT_GAIN} on a held-out identity metric the selection never saw "
+            f"(ResNet18 face crop), with >= {MOTION_FLOOR} of its face motion, on a majority of units")
+    claim = "Head tracking and identity-gated selection improve the chained face beyond a fixed box with memory"
+    rows = [r for r in chain_rows if r.get("kind", "chain") == "chain" and "error" not in r]
+    b = _by(rows, base)
+    if len(b) < MIN_C_UNITS:
+        return _result("C1", claim, rule, INCONCLUSIVE, f"only {len(b)} chain unit(s) < {MIN_C_UNITS}")
+    out = {}
+    for v in sorted({r["variant"] for r in rows} - {base}):
+        gd, gh, ks, passes = [], [], [], 0
+        for u, r in _by(rows, v).items():
+            if u not in b:
+                continue
+            d, h = r["face_last"] - b[u]["face_last"], r["face_heldout"] - b[u]["face_heldout"]
+            k = r["face_motion"] / max(b[u]["face_motion"], 1e-9)
+            gd.append(d); gh.append(h); ks.append(k)
+            passes += int(d >= C_DINO_GAIN and h >= C_HELDOUT_GAIN and k >= MOTION_FLOOR)
+        if gd:
+            out[v] = {"passes": passes, "n": len(gd), "dino": float(np.mean(gd)), "heldout": float(np.mean(gh)), "keep": float(np.mean(ks))}
+    winners = {v: d for v, d in out.items() if d["passes"] > d["n"] / 2}
+    ev = "; ".join(f"{v}: {d['passes']}/{d['n']} pass, DINO {d['dino']:+.3f}, held-out {d['heldout']:+.3f}, face motion x{d['keep']:.2f}" for v, d in out.items())
+    best = max(winners, key=lambda v: winners[v]["dino"]) if winners else None
+    return _result("C1", claim, rule, SUPPORTED if winners else NOT_SUPPORTED, ev or "no variant rows", best=best)
 
 
 def a3_avatar_chains(chain_rows):

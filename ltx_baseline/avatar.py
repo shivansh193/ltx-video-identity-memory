@@ -250,3 +250,48 @@ def background_curve(frames, ref: Image.Image, mask: np.ndarray) -> list[float]:
     if not outside.any():
         return [0.0] * len(frames)
     return [float(np.abs(_f32(f) - r)[outside].mean() * 255) for f in frames]
+
+
+# ------------------------------------------------- head tracking and gated selection ---------------------------------
+def box_area_frac(box, w: int, h: int) -> float:
+    x0, y0, x1, y1 = box
+    return max(0.0, (x1 - x0) * (y1 - y0)) / float(w * h)
+
+
+def union_box(a, b, w: int, h: int):
+    return (max(0.0, min(a[0], b[0])), max(0.0, min(a[1], b[1])), min(float(w), max(a[2], b[2])), min(float(h), max(a[3], b[3])))
+
+
+def track_box(handoff: Image.Image, ref_box, *, max_area: float = 0.5, margin: float = 0.6):
+    """Region for the next segment: the reference face box grown to include where the head is NOW (detected on the hand-off frame).
+    No detection -> the reference box. If the union would cover more than `max_area` of the frame (a false detection, or the head ran
+    away) the reference box is kept: the region must stay a region."""
+    w, h = handoff.size
+    det = face_box(handoff, margin=margin)
+    if det is None:
+        return tuple(ref_box)
+    u = union_box(ref_box, det, w, h)
+    return u if box_area_frac(u, w, h) <= max_area else tuple(ref_box)
+
+
+def face_inside(img: Image.Image, region: np.ndarray, level: float = 0.5) -> bool:
+    """False only if a face is detected AND its centre lies outside the region. No detection (head turned, blur) is 'cannot tell' -> True."""
+    det = face_box(img, margin=0.0)
+    if det is None:
+        return True
+    cx, cy = int(round((det[0] + det[2]) / 2)), int(round((det[1] + det[3]) / 2))
+    h, w = region.shape
+    return bool(region[min(max(cy, 0), h - 1), min(max(cx, 0), w - 1)] > level)
+
+
+def select_gated(cands: list[dict], motion_frac: float = 0.7):
+    """Best-of-N for one segment. cands: dicts with ident (higher better), motion (face-region flow), inside (head still in the region).
+    Gate: inside AND motion >= motion_frac x the median candidate motion (a frozen face cannot win on identity). Among those, the
+    highest identity. If nobody passes, the highest-identity candidate that is inside, else the highest identity. -> (index, gated)."""
+    motions = sorted(c["motion"] for c in cands)
+    med = motions[len(motions) // 2]
+    ok = [i for i, c in enumerate(cands) if c["inside"] and c["motion"] >= motion_frac * med]
+    if ok:
+        return max(ok, key=lambda i: cands[i]["ident"]), True
+    inside = [i for i, c in enumerate(cands) if c["inside"]] or list(range(len(cands)))
+    return max(inside, key=lambda i: cands[i]["ident"]), False

@@ -1,6 +1,6 @@
 # --- Avatar knobs (extends the memory-study config above) ---------------------------------------------------------
-# RUN_PARTS can be injected before this cell (scripts/kaggle_run.py does that): any of {"clips", "chains", "facemem"}.
-AV_RUN = set(globals().get("RUN_PARTS", {"clips", "chains", "facemem"} if SMOKE_TEST else {"clips", "chains"}))
+# RUN_PARTS can be injected before this cell (scripts/kaggle_run.py does that): any of {"clips", "chains", "facemem", "gated", "naive"}.
+AV_RUN = set(globals().get("RUN_PARTS", {"clips", "chains", "facemem", "gated", "naive"} if SMOKE_TEST else {"clips", "chains"}))
 AV_IMAGES = ["portrait", "cat"]       # real avatar-like stills (skimage's astronaut portrait, chelsea the cat), loaded in a08
 AV_SEEDS = [42, 123]
 AV_CLIP_SECONDS = 3.0
@@ -10,6 +10,8 @@ AV_CHAIN_SEGMENTS, AV_CHAIN_SEG_SECONDS = 4, 3.0
 AV_MOTION_FLOOR = 0.7
 # Face + memory part ("facemem"): one identity (the portrait), 4 seeds as 4 units, 2 chains from different seed offsets. NOT independent people.
 AV_FACE_IMAGE, AV_FACE_SEEDS, AV_FACE_CHAIN_OFFSETS = "portrait", [42, 123, 7, 2024], [0, 100]
+# Tracked + gated chains (part "gated"): best-of-AV_GATE_N per segment, 3 chain units (seed offsets) -- same identity again, so not 3 people.
+AV_GATE_N, AV_GATED_OFFSETS = 3, [0, 100, 200]
 
 # The prompt MUST describe what is in the image. Run 1 used prompts that described a different scene than frame 0 (a woman in front of
 # a flag for a toy astronaut on the moon); the model rebuilt the whole picture to match the text, the change mask covered the frame,
@@ -30,6 +32,7 @@ if SMOKE_TEST:
     AV_IMAGES, AV_SEEDS, AV_CLIP_SECONDS = ["portrait", "cat", "scene"], [42], 2.0
     AV_CHAIN_IMAGES, AV_CHAIN_SEGMENTS, AV_CHAIN_SEG_SECONDS = ["portrait", "cat"], 2, 2.0
     AV_FACE_IMAGE, AV_FACE_SEEDS = "portrait", [42, 123, 7]
+    AV_GATE_N = 2
 
 SEC_PER_CLIP, SEC_PER_PIN, SEC_PER_CHAIN_SEG = 25, 40, 28        # estimates for a T4; never timed
 print("parts:", sorted(AV_RUN), "| images:", AV_IMAGES, "| seeds:", AV_SEEDS, "| chain images:", AV_CHAIN_IMAGES)

@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 NOTEBOOKS = {"baseline": "ltxv_2b_distilled_baseline.ipynb", "memory": "ltxv_memory_study.ipynb",
              "research": "ltxv_memory_research.ipynb", "avatar": "ltxv_avatar.ipynb"}
 PARTS = {"release", "split", "noise", "chains"}                 # research
-AVATAR_PARTS = {"clips", "chains", "facemem"}
+AVATAR_PARTS = {"clips", "chains", "facemem", "gated", "naive"}
 ALL_PARTS = {"research": PARTS, "avatar": AVATAR_PARTS}
 
 

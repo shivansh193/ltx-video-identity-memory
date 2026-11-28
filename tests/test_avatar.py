@@ -192,3 +192,23 @@ def test_face_box_finds_the_face_on_a_real_portrait():
     x0, y0, x1, y1 = box
     assert x0 < 215 < x1 and y0 < 110 < y1                                       # contains the face (about x 175-270, y 65-160)
     assert x1 - x0 < 320                                                         # and is not the whole frame / the shuttle model
+
+
+def test_track_box_grows_with_the_head_but_stays_a_region():
+    from ltx_baseline.avatar import box_area_frac, select_gated, track_box, union_box
+    ref = (100.0, 20.0, 300.0, 220.0)
+    assert union_box(ref, (200.0, 40.0, 420.0, 240.0), 512, 320) == (100.0, 20.0, 420.0, 240.0)
+    blank = Image.new("RGB", (512, 320), (120, 120, 120))
+    assert track_box(blank, ref) == ref                                          # no face detected -> reference box
+    assert box_area_frac(ref, 512, 320) > 0.2
+
+
+def test_select_gated_rejects_frozen_and_escaped_candidates():
+    from ltx_baseline.avatar import select_gated
+    cands = [{"ident": 0.95, "motion": 0.01, "inside": True},                  # frozen: best identity, no motion
+             {"ident": 0.90, "motion": 0.06, "inside": False},                 # head left the region
+             {"ident": 0.80, "motion": 0.06, "inside": True},
+             {"ident": 0.70, "motion": 0.07, "inside": True}]
+    assert select_gated(cands) == (2, True)
+    assert select_gated([{"ident": 0.9, "motion": 0.0, "inside": True}, {"ident": 0.5, "motion": 0.0, "inside": True}])[0] == 0
+    assert select_gated([{"ident": 0.4, "motion": 0.05, "inside": False}, {"ident": 0.6, "motion": 0.05, "inside": False}]) == (1, False)
