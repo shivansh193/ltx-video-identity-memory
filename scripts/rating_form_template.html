@@ -1,0 +1,147 @@
+<title>Video Rating Form</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* One question at a time: reference photo on top, the two clips side by side, two big-button questions, Next. */
+:root{
+  --bg:#f4f5f8; --surface:#ffffff; --ink:#141a26; --mute:#5b6577; --line:#d9dee8; --chip:#eaeef5;
+  --accent:#2f5bd8; --accent-ink:#ffffff; --good:#17803d; --warn:#946200;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1219; --surface:#161c27; --ink:#e8edf5; --mute:#93a0b4; --line:#27303f; --chip:#1e2634;
+  --accent:#8da4ff; --accent-ink:#0e1219; --good:#4cc77d; --warn:#e0b252; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0e1219; --surface:#161c27; --ink:#e8edf5; --mute:#93a0b4; --line:#27303f; --chip:#1e2634;
+  --accent:#8da4ff; --accent-ink:#0e1219; --good:#4cc77d; --warn:#e0b252; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--font-display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.mute{color:var(--mute)}
+.intro{display:flex;flex-direction:column;gap:8px}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.ref{display:flex;gap:14px;align-items:center}
+.ref img{width:132px;max-width:34%;border-radius:8px;display:block;aspect-ratio:8/5;object-fit:cover}
+.ref p{font-size:.92rem}
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.clips{grid-template-columns:1fr}}
+.clip{display:flex;flex-direction:column;gap:6px;min-width:0}
+.clip b{font:700 .9rem var(--font-display);letter-spacing:.04em}
+.clip video{width:100%;border-radius:8px;background:#000;aspect-ratio:8/5;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{all:unset;cursor:pointer;padding:10px 20px;border-radius:9px;font:600 .95rem var(--font-body);background:var(--accent);color:var(--accent-ink);text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.q{display:flex;flex-direction:column;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{all:unset;cursor:pointer;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:9px;font-weight:600;background:var(--surface);min-width:0}
+.opt[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+textarea{width:100%;min-height:56px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;background:var(--surface);color:var(--ink);resize:vertical}
+.done{display:flex;flex-direction:column;gap:12px}
+.ok{color:var(--good);font-weight:600}
+.warn{color:var(--warn)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;background:var(--chip);border-radius:8px;padding:10px;font:400 .8rem/1.4 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Which video looks right?</h1>
+    <p class="mute">__N__ short comparisons, about 5 minutes. For each one you see the original photo and two 12 second clips (A and B) of that same person. There are no right answers: go with your first impression, and watch each clip to the end if you can.</p>
+  </div>
+
+  <div id="flow" class="card" hidden>
+    <div class="meta"><span id="count"></span><span id="status"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="ref"><img id="ref" alt="Original photo of the person" src="ref.jpg"><p>This is the <b>original photo</b>. The clips should still look like this person.</p></div>
+    <div class="clips">
+      <div class="clip"><b>A</b><video id="va" muted playsinline loop preload="auto"></video></div>
+      <div class="clip"><b>B</b><video id="vb" muted playsinline loop preload="auto"></video></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="play">Play both</button><span class="mute" id="hint">Tap Play both, then answer below.</span></div>
+    <div class="q"><h2>1. Which clip still looks like the person in the photo, at the end?</h2>
+      <div class="opts" id="q1"><button class="opt" data-v="A">A</button><button class="opt" data-v="B">B</button><button class="opt" data-v="none">Same / can't tell</button></div></div>
+    <div class="q"><h2>2. Which clip looks more natural (fewer glitches, no odd jumps)?</h2>
+      <div class="opts" id="q2"><button class="opt" data-v="A">A</button><button class="opt" data-v="B">B</button><button class="opt" data-v="none">Same / can't tell</button></div></div>
+    <textarea id="note" placeholder="Optional: anything you noticed" aria-label="Optional note"></textarea>
+    <div class="row"><button class="btn" id="next" disabled>Next</button></div>
+  </div>
+
+  <div id="end" class="card done" hidden>
+    <h2>All done, thank you!</h2>
+    <p id="saved" class="mute"></p>
+    <div id="fallback" hidden>
+      <p class="warn">Your answers could not be saved automatically. Please copy them and send them to Shivansh.</p>
+      <pre id="out"></pre>
+      <div class="row"><button class="btn" id="copy">Copy my answers</button><span class="mute" id="copied"></span></div>
+    </div>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const answers = []; let i = 0, q1 = null, q2 = null, db = null, uid = null, started = Date.now();
+const va = $('#va'), vb = $('#vb'); let playing = false;
+
+function load(){
+  const p = D.pairs[i];
+  va.src = p.a; vb.src = p.b; va.load(); vb.load(); playing = false; $('#play').textContent = 'Play both';
+  q1 = q2 = null; $('#note').value = '';
+  document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed','false'));
+  $('#count').textContent = 'Comparison ' + (i+1) + ' of ' + D.pairs.length;
+  $('#prog').style.width = (i / D.pairs.length * 100) + '%';
+  $('#next').textContent = (i === D.pairs.length - 1) ? 'Finish' : 'Next';
+  check();
+}
+function check(){ $('#next').disabled = !(q1 && q2); }
+function togglePlay(){
+  playing = !playing;
+  [va, vb].forEach(v => { if (playing) { try { v.currentTime = 0; } catch(e){} const pr = v.play(); if (pr && pr.catch) pr.catch(()=>{}); } else v.pause(); });
+  $('#play').textContent = playing ? 'Pause' : 'Play both';
+}
+$('#play').onclick = togglePlay;
+document.querySelectorAll('.opts').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  g.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (g.id === 'q1') q1 = b.dataset.v; else q2 = b.dataset.v; check();
+}));
+
+async function save(final){
+  const payload = { updatedAt: new Date().toISOString(), complete: !!final, answers: answers, minutes: Math.round((Date.now()-started)/600)/100 };
+  if (!db || !uid) return false;
+  try { await db.doc('ratings/' + uid).set(payload); return true; } catch (e) { return false; }
+}
+$('#next').onclick = async () => {
+  answers.push({ pair: D.pairs[i].id, same_person: q1, natural: q2, note: $('#note').value.trim() });
+  $('#status').textContent = '';
+  if (i < D.pairs.length - 1) { save(false).then(ok => { if (ok) $('#status').textContent = 'saved'; }); i++; load(); return; }
+  va.pause(); vb.pause();
+  $('#flow').hidden = true; $('#end').hidden = false; $('#prog').style.width = '100%';
+  const ok = await save(true);
+  if (ok) { $('#saved').textContent = 'Your answers were saved. You can close this page.'; $('#saved').className = 'ok'; }
+  else { $('#fallback').hidden = false; $('#out').textContent = JSON.stringify({ rater: 'manya', answers: answers }, null, 1); $('#saved').textContent = ''; }
+};
+$('#copy').onclick = async () => {
+  const t = $('#out').textContent;
+  try { await navigator.clipboard.writeText(t); $('#copied').textContent = 'Copied.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('#out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#copied').textContent = 'Select and copy the text above.'; }
+};
+
+(async function init(){
+  try { const u = await claude.use('user'); uid = u ? await u.id() : null; db = await claude.use('db'); } catch (e) { db = null; }
+  $('#flow').hidden = false; load();
+})();
+})();
+</script>
