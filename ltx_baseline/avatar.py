@@ -295,3 +295,29 @@ def select_gated(cands: list[dict], motion_frac: float = 0.7):
         return max(ok, key=lambda i: cands[i]["ident"]), True
     inside = [i for i, c in enumerate(cands) if c["inside"]] or list(range(len(cands)))
     return max(inside, key=lambda i: cands[i]["ident"]), False
+
+
+# ---- adaptive memory strength and the seam-jump measure (replication round 2) ---------------------------------------------------------
+ADAPT_D0, ADAPT_D1 = 0.10, 0.30        # fixed before the run: no memory below 0.10 drift, full strength from 0.30
+
+
+def adaptive_strength(drift, d0=ADAPT_D0, d1=ADAPT_D1, min_strength=0.05):
+    """Memory strength for the next segment from how far the hand-off face has drifted (1 - similarity to the reference face): 0 below d0, 1 from d1
+    on, linear in between. Strengths under `min_strength` mean the memory token is left out. Drift is clipped to >= 0."""
+    d = max(float(drift), 0.0)
+    if d <= d0:
+        return 0.0
+    s = min(1.0, (d - d0) / max(d1 - d0, 1e-9))
+    return s if s >= min_strength else 0.0
+
+
+def seam_jump_ratio(frames, boundaries):
+    """How visible the segment seams are: the mean absolute pixel change across each seam divided by the median change between consecutive frames.
+    `boundaries` are the indices of the first frame of every segment after the first. Around 1 means the seam looks like any other step; large
+    means a jump cut. Frames: list of PIL images or arrays."""
+    arr = [np.asarray(f, dtype=np.float32) for f in frames]
+    steps = np.array([np.abs(arr[i] - arr[i - 1]).mean() for i in range(1, len(arr))])
+    if len(steps) == 0 or not boundaries:
+        return float("nan")
+    med = max(float(np.median(steps)), 1e-6)
+    return float(np.mean([steps[b - 1] for b in boundaries if 1 <= b <= len(steps)]) / med)

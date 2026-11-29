@@ -212,3 +212,22 @@ def test_select_gated_rejects_frozen_and_escaped_candidates():
     assert select_gated(cands) == (2, True)
     assert select_gated([{"ident": 0.9, "motion": 0.0, "inside": True}, {"ident": 0.5, "motion": 0.0, "inside": True}])[0] == 0
     assert select_gated([{"ident": 0.4, "motion": 0.05, "inside": False}, {"ident": 0.6, "motion": 0.05, "inside": False}]) == (1, False)
+
+
+def test_adaptive_strength_is_zero_when_there_is_no_drift_and_ramps_to_one():
+    from ltx_baseline.avatar import adaptive_strength
+    assert adaptive_strength(0.0) == 0.0 and adaptive_strength(0.10) == 0.0 and adaptive_strength(-0.2) == 0.0
+    assert abs(adaptive_strength(0.20) - 0.5) < 1e-9
+    assert adaptive_strength(0.30) == 1.0 and adaptive_strength(0.9) == 1.0
+    assert adaptive_strength(0.103) == 0.0                       # below min_strength the token is left out
+
+
+def test_seam_jump_ratio_sees_a_jump_cut_but_not_a_smooth_seam():
+    import numpy as np
+    from ltx_baseline.avatar import seam_jump_ratio
+    smooth = [np.full((4, 4), v, dtype=np.float32) for v in range(0, 40, 2)]
+    assert abs(seam_jump_ratio(smooth, [10]) - 1.0) < 1e-6
+    cut = [f.copy() for f in smooth]
+    for i in range(10, len(cut)):
+        cut[i] = cut[i] + 30
+    assert seam_jump_ratio(cut, [10]) > 10

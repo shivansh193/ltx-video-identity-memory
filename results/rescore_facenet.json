@@ -1,0 +1,346 @@
+{
+ "model": "facenet InceptionResnetV1 / vggface2",
+ "cross_identity_reference_similarity": {
+  "portrait|cockrell": 0.186677058774521,
+  "portrait|jemison": 0.36862283118692474,
+  "cockrell|jemison": 0.20203138364666168
+ },
+ "rows": [
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "base",
+   "fr_late": 0.3401841861315488,
+   "fr_min": 0.1917426764534367,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "fixed",
+   "fr_late": 0.6012786619044914,
+   "fr_min": -0.023461059615497354,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "tracked",
+   "fr_late": 0.6591321012549353,
+   "fr_min": 0.003020473389110767,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "gated",
+   "fr_late": 0.6159766993871436,
+   "fr_min": 0.4745913633824912,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "gated_tracked",
+   "fr_late": 0.6492697100204181,
+   "fr_min": 0.4882807649785246,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "base",
+   "fr_late": 0.24464403922561154,
+   "fr_min": 0.06951187880096697,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "fixed",
+   "fr_late": 0.5491626543825826,
+   "fr_min": 0.3169741017505023,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "tracked",
+   "fr_late": 0.6057944493171612,
+   "fr_min": 0.2475399246818673,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "gated",
+   "fr_late": 0.6954306525196643,
+   "fr_min": 0.525085247966546,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "gated_tracked",
+   "fr_late": 0.6441635081261724,
+   "fr_min": 0.4842505873878077,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "base",
+   "fr_late": 0.2933715630139172,
+   "fr_min": 0.14096510765706216,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "fixed",
+   "fr_late": 0.6298996665721515,
+   "fr_min": 0.31562443070535584,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "tracked",
+   "fr_late": 0.6205920095364448,
+   "fr_min": 0.2933478829613873,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "gated",
+   "fr_late": 0.7091452089481485,
+   "fr_min": 0.4402472110435361,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "gated_tracked",
+   "fr_late": 0.6792676756210903,
+   "fr_min": 0.45588280991603203,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g0",
+   "variant": "naive",
+   "fr_late": 0.41079483886037405,
+   "fr_min": 0.3021556197602897,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g100",
+   "variant": "naive",
+   "fr_late": 0.511283844044934,
+   "fr_min": 0.2738744362352426,
+   "n": 289
+  },
+  {
+   "identity": "portrait",
+   "chain": "portrait#g200",
+   "variant": "naive",
+   "fr_late": 0.3527550271113935,
+   "fr_min": 0.02357821009579468,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g0",
+   "variant": "naive",
+   "fr_late": 0.3716107035044145,
+   "fr_min": 0.2476387869005799,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g0",
+   "variant": "base",
+   "fr_late": 0.5174711341067068,
+   "fr_min": 0.37189309064362985,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g0",
+   "variant": "fixed",
+   "fr_late": 0.6285716696476876,
+   "fr_min": 0.5080065107872266,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g0",
+   "variant": "gated_tracked",
+   "fr_late": 0.5964112026622109,
+   "fr_min": 0.5045521729700364,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g100",
+   "variant": "naive",
+   "fr_late": 0.5750348455017142,
+   "fr_min": 0.4162615860751132,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g100",
+   "variant": "base",
+   "fr_late": 0.4405511548868162,
+   "fr_min": 0.3121764006807929,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g100",
+   "variant": "fixed",
+   "fr_late": 0.6869164656685752,
+   "fr_min": 0.49374579703641236,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g100",
+   "variant": "gated_tracked",
+   "fr_late": 0.7329677973704438,
+   "fr_min": 0.47843517928912066,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g200",
+   "variant": "naive",
+   "fr_late": 0.4539509825069672,
+   "fr_min": 0.30011296196646053,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g200",
+   "variant": "base",
+   "fr_late": 0.3127553228065104,
+   "fr_min": 0.06350373049158292,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g200",
+   "variant": "fixed",
+   "fr_late": 0.8290800579637556,
+   "fr_min": 0.4523248774022979,
+   "n": 289
+  },
+  {
+   "identity": "cockrell",
+   "chain": "cockrell#g200",
+   "variant": "gated_tracked",
+   "fr_late": 0.811664075187178,
+   "fr_min": 0.495775616483066,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g0",
+   "variant": "naive",
+   "fr_late": 0.2881467291116932,
+   "fr_min": 0.1951457058457879,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g0",
+   "variant": "base",
+   "fr_late": 0.3317278341265315,
+   "fr_min": 0.08034677732878674,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g0",
+   "variant": "fixed",
+   "fr_late": 0.8163788812957784,
+   "fr_min": 0.5353463858041487,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g0",
+   "variant": "gated_tracked",
+   "fr_late": 0.8538687150657123,
+   "fr_min": 0.6644621652524233,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g100",
+   "variant": "naive",
+   "fr_late": 0.33177592261445404,
+   "fr_min": 0.2323031214405467,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g100",
+   "variant": "base",
+   "fr_late": 0.30129997051359925,
+   "fr_min": 0.18818511968414875,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g100",
+   "variant": "fixed",
+   "fr_late": 0.7462220898498865,
+   "fr_min": 0.4274913619793511,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g100",
+   "variant": "gated_tracked",
+   "fr_late": 0.8258393588019924,
+   "fr_min": 0.6152499616865597,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g200",
+   "variant": "naive",
+   "fr_late": 0.27830312149082487,
+   "fr_min": 0.17761614883263188,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g200",
+   "variant": "base",
+   "fr_late": 0.3699346936434512,
+   "fr_min": 0.2517629290105101,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g200",
+   "variant": "fixed",
+   "fr_late": 0.706720748719141,
+   "fr_min": 0.5131225121629576,
+   "n": 289
+  },
+  {
+   "identity": "jemison",
+   "chain": "jemison#g200",
+   "variant": "gated_tracked",
+   "fr_late": 0.7327553217782528,
+   "fr_min": 0.5638996876552117,
+   "n": 289
+  }
+ ]
+}
