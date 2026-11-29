@@ -1,6 +1,6 @@
 # --- Avatar knobs (extends the memory-study config above) ---------------------------------------------------------
-# RUN_PARTS can be injected before this cell (scripts/kaggle_run.py does that): any of {"clips", "chains", "facemem", "gated", "naive", "idents", "adapt", "long"}.
-AV_RUN = set(globals().get("RUN_PARTS", {"clips", "chains", "facemem", "gated", "naive", "idents", "adapt", "long"} if SMOKE_TEST else {"clips", "chains"}))
+# RUN_PARTS can be injected before this cell (scripts/kaggle_run.py does that): any of {"clips", "chains", "facemem", "gated", "naive", "idents", "adapt", "long", "adaptfr"}.
+AV_RUN = set(globals().get("RUN_PARTS", {"clips", "chains", "facemem", "gated", "naive", "idents", "adapt", "long", "adaptfr"} if SMOKE_TEST else {"clips", "chains"}))
 AV_IMAGES = ["portrait", "cat"]       # real avatar-like stills (skimage's astronaut portrait, chelsea the cat), loaded in a08
 AV_SEEDS = [42, 123]
 AV_CLIP_SECONDS = 3.0

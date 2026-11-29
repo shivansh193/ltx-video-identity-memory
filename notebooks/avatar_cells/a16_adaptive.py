@@ -10,25 +10,34 @@
 import subprocess
 import sys
 
-from ltx_baseline.avatar import adaptive_strength, seam_jump_ratio
-from ltx_baseline.avatar_hypotheses import e1_adaptive_vs_fixed, e2_adaptive_vs_restart, f1_long_fixed, f2_long_adaptive
+from ltx_baseline.avatar import FR_ADAPT_D0, FR_ADAPT_D1, adaptive_strength, seam_jump_ratio
+from ltx_baseline.avatar_hypotheses import (e1_adaptive_vs_fixed, e2_adaptive_vs_restart, f1_long_fixed, f2_long_adaptive,
+                                             g1_fr_adaptive_vs_fixed, g2_fr_adaptive_vs_dino_adaptive)
 from ltx_baseline.eval_face import fr_similarity_curve, load_facenet
 
-ad_rows, lg_rows, ad_paths = [], [], {}
+ad_rows, lg_rows, afr_rows, ad_paths = [], [], [], {}
 AD_VARIANTS = ["naive", "restart", "fixed", "adaptive"]
 LONG_VARIANTS = ["naive", "fixed", "adaptive"]
+AFR_VARIANTS = ["fixed", "adaptive", "adaptive_fr"]      # part "adaptfr": the FaceNet-driven controller next to always-on and the DINOv2-driven one
 FR_EMBED = None
-if ("adapt" in AV_RUN or "long" in AV_RUN) and not SMOKE_TEST:
+if ("adapt" in AV_RUN or "long" in AV_RUN or "adaptfr" in AV_RUN) and not SMOKE_TEST:
     try:
         import facenet_pytorch  # noqa: F401
     except ImportError:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "facenet-pytorch"], check=False)
     FR_EMBED = load_facenet()
     print("FaceNet face-recognition metric:", "on" if FR_EMBED is not None else "unavailable (rows keep DINOv2 / ResNet18 only)")
+    if "adaptfr" in AV_RUN and FR_EMBED is None:
+        raise RuntimeError("part 'adaptfr' drives the memory strength from FaceNet; facenet-pytorch or its weights could not be loaded")
+elif "adaptfr" in AV_RUN:
+    def FR_EMBED(images):       # smoke only: a pixel stand-in for FaceNet so the whole path runs on random weights (says nothing about faces)
+        v = np.stack([np.asarray(im.convert("L").resize((12, 12)), dtype=np.float64).ravel() for im in images])
+        v = v - v.mean(axis=1, keepdims=True)
+        return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
 
 
 def run_chain2(kind, off, A, prompt, box_ref, m_ref, n_seg):
-    """One chain of n_seg segments. kind: naive | restart | fixed | adaptive. -> frames, seam boundaries, per-segment log, seconds."""
+    """One chain of n_seg segments. kind: naive | restart | fixed | adaptive | adaptive_fr. -> frames, seam boundaries, per-segment log, seconds."""
     handoff, frames_all, bounds, log, secs_total = A, [], [], [], 0.0
     ref_crop = face_crop(A, box_ref)
     for s in range(n_seg):
@@ -39,6 +48,9 @@ def run_chain2(kind, off, A, prompt, box_ref, m_ref, n_seg):
         elif kind == "adaptive":
             drift = 1.0 - identity_curve([face_crop(handoff, box_ref)], ref_crop)[0]       # how far the hand-off face has already drifted
             sigma = adaptive_strength(drift)
+        elif kind == "adaptive_fr":
+            drift = 1.0 - fr_similarity_curve(FR_EMBED, [face_crop(handoff, box_ref)], ref_crop)[0]       # the same controller, driven by FaceNet
+            sigma = adaptive_strength(drift, FR_ADAPT_D0, FR_ADAPT_D1)
         else:
             sigma = 0.0
         items = mem_items(A, CHAIN_SEG_N, "early", sigma) if sigma > 0 else []
@@ -99,6 +111,28 @@ if "adapt" in AV_RUN:
     show(adf.pivot_table(index=["img", "variant"], values=["face_last", "face_min", "face_heldout", "face_motion", "jump_ratio"], aggfunc="mean", sort=False).round(3))
 else:
     print("adapt skipped (not in RUN_PARTS)")
+
+if "adaptfr" in AV_RUN:
+    for _n in AV_ADAPT_IDENTS:
+        _ensure_anchor(_n)
+    plan(len(AV_ADAPT_IDENTS) * len(AV_ADAPT_OFFSETS) * len(AFR_VARIANTS) * AV_CHAIN_SEGMENTS, SEC_PER_CHAIN_SEG, "FaceNet-driven adaptive chains")
+    for img in AV_ADAPT_IDENTS:
+        A, prompt = anchors[img], prompts[img]
+        box_ref, m_ref = face_region(img)
+        for off in AV_ADAPT_OFFSETS:
+            cu = f"{img}#g{off}"
+            for vname in AFR_VARIANTS:
+                frames, bounds, log, secs = run_chain2(vname, off, A, prompt, box_ref, m_ref, AV_CHAIN_SEGMENTS)
+                row = score_chain2(frames, bounds, log, secs, cu, img, vname, A, box_ref, m_ref, "chain")
+                afr_rows.append(row)
+                ad_paths[(cu + "-afr", vname)] = save_clip(frames, f"adaptfr_{len(ad_paths):03d}")
+                progress(f"[adaptfr] {cu} {vname}: DINO {row['face_last']:.3f} FR {row['fr_last']:.3f} motion {row['face_motion']:.3f} "
+                         f"seam x{row['jump_ratio']:.2f}" + (f" strengths {[g['strength'] for g in log]}" if vname.startswith("adaptive") else ""), secs)
+                del frames
+            cleanup()
+    show(pd.DataFrame(afr_rows).pivot_table(index=["img", "variant"], values=["fr_last", "face_last", "face_motion", "jump_ratio"], aggfunc="mean", sort=False).round(3))
+else:
+    print("adaptfr skipped (not in RUN_PARTS)")
 
 if "long" in AV_RUN:
     for _n in AV_ADAPT_IDENTS:

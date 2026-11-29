@@ -19,6 +19,9 @@
   E2  Against the restart baseline (every segment restarted from the reference photo): the chained adaptive variant has a much less visible seam
       (restart's seam-jump ratio >= 1.5x its own) while its identity is within 0.10 of restart's, on a majority of chains.
   F1  Longer chains: after 24 s the memory variant still ends >= 0.10 above naive chaining on face-crop DINOv2, on a majority of identities. F2: the same for adaptive.
+  G1  The same adaptive controller driven by a FaceNet (face-recognition) drift score instead of DINOv2: it keeps always-on memory's FaceNet identity
+      (within 0.03) while keeping at least its face motion, on a majority of chains. G2: it ends >= 0.05 above the DINOv2-driven controller on FaceNet identity.
+      Caveat fixed in advance: FaceNet is both the controller's signal and the judge here, so a pass is not independent evidence; DINOv2 is reported alongside.
 Common rules: a unit is an (image, seed) pair (chain unit: an image); "keeps motion" means >= MOTION_FLOOR of the comparison clip's
 motion inside the same region on EVERY unit; fewer than MIN_UNITS units -> INCONCLUSIVE whatever the numbers say.
 Rows are plain dicts: image (unit id), variant, bg_drift_mean, changed_frac, region_motion, seam_ratio, dino_late (clips);
@@ -241,6 +244,40 @@ def f_long_chains(rows, variant, hid, base="naive"):
     ok = [u for u in units if a[u]["face_last"] - b[u]["face_last"] >= F_GAIN]
     ev = "; ".join(f"{u}: {a[u]['face_last'] - b[u]['face_last']:+.3f}" for u in units)
     return _result(hid, claim, rule, SUPPORTED if len(ok) > len(units) / 2 else NOT_SUPPORTED, f"{len(ok)}/{len(units)} identities pass ({ev})")
+
+
+G_ID_TOL, G_GAIN, G_MIN_CHAINS = 0.03, 0.05, 6
+
+
+def g1_fr_adaptive_vs_fixed(rows, variant="adaptive_fr", base="fixed"):
+    rule = (f"on >= {G_MIN_CHAINS} chains, `{variant}` (strength driven by FaceNet drift) ends >= (`{base}` - {G_ID_TOL}) on FaceNet identity AND keeps at "
+            f"least `{base}`'s face motion, on a majority of chains")
+    claim = "Memory strength driven by a face-recognition score keeps the identity of always-on memory without costing motion"
+    rows = [r for r in rows if r.get("kind", "chain") == "chain" and "error" not in r and "fr_last" in r]
+    a, b = _by(rows, variant), _by(rows, base)
+    units = sorted(set(a) & set(b))
+    if len(units) < G_MIN_CHAINS:
+        return _result("G1", claim, rule, INCONCLUSIVE, f"only {len(units)} chain(s) with FaceNet scores < {G_MIN_CHAINS}")
+    ok = [u for u in units if a[u]["fr_last"] >= b[u]["fr_last"] - G_ID_TOL and a[u]["face_motion"] >= b[u]["face_motion"]]
+    di = float(np.mean([a[u]["fr_last"] - b[u]["fr_last"] for u in units]))
+    mo = float(np.mean([a[u]["face_motion"] / max(b[u]["face_motion"], 1e-9) for u in units]))
+    ev = f"{len(ok)}/{len(units)} chains pass, FaceNet identity {di:+.3f} vs {base}, face motion x{mo:.2f} vs {base}"
+    return _result("G1", claim, rule, SUPPORTED if len(ok) > len(units) / 2 else NOT_SUPPORTED, ev)
+
+
+def g2_fr_adaptive_vs_dino_adaptive(rows, variant="adaptive_fr", base="adaptive"):
+    rule = (f"on >= {G_MIN_CHAINS} chains, `{variant}` ends >= (`{base}` + {G_GAIN}) on FaceNet identity, on a majority of chains "
+            f"(`{base}` is the same controller driven by DINOv2 drift)")
+    claim = "Driving adaptive memory with a face-recognition score beats driving it with DINOv2"
+    rows = [r for r in rows if r.get("kind", "chain") == "chain" and "error" not in r and "fr_last" in r]
+    a, b = _by(rows, variant), _by(rows, base)
+    units = sorted(set(a) & set(b))
+    if len(units) < G_MIN_CHAINS:
+        return _result("G2", claim, rule, INCONCLUSIVE, f"only {len(units)} chain(s) with FaceNet scores < {G_MIN_CHAINS}")
+    ok = [u for u in units if a[u]["fr_last"] >= b[u]["fr_last"] + G_GAIN]
+    di = float(np.mean([a[u]["fr_last"] - b[u]["fr_last"] for u in units]))
+    ev = f"{len(ok)}/{len(units)} chains pass, FaceNet identity {di:+.3f} vs {base}"
+    return _result("G2", claim, rule, SUPPORTED if len(ok) > len(units) / 2 else NOT_SUPPORTED, ev)
 
 
 def f1_long_fixed(rows):

@@ -178,3 +178,29 @@ def test_f1_f2_long_chain_rule():
     assert f1_long_fixed(_long_rows(0.2))["verdict"] == "SUPPORTED"
     assert f2_long_adaptive(_long_rows(0.05))["verdict"] == "NOT SUPPORTED"
     assert f1_long_fixed(_long_rows(0.2)[:3])["verdict"] == "INCONCLUSIVE"
+
+
+def _g_rows(afr_id=0.0, afr_motion=1.0, afr_vs_dino=0.0, n=6):
+    rows = []
+    for i in range(n):
+        u = f"p{i // 3}#g{(i % 3) * 100}"
+        rows.append(dict(image=u, variant="fixed", fr_last=0.70, face_motion=0.10))
+        rows.append(dict(image=u, variant="adaptive", fr_last=0.70 + afr_id - afr_vs_dino, face_motion=0.10))
+        rows.append(dict(image=u, variant="adaptive_fr", fr_last=0.70 + afr_id, face_motion=0.10 * afr_motion))
+    return rows
+
+
+def test_g1_needs_facenet_identity_close_to_fixed_and_motion_kept():
+    from ltx_baseline.avatar_hypotheses import g1_fr_adaptive_vs_fixed
+    assert g1_fr_adaptive_vs_fixed(_g_rows(afr_id=-0.01, afr_motion=1.2))["verdict"] == "SUPPORTED"
+    assert g1_fr_adaptive_vs_fixed(_g_rows(afr_id=-0.10, afr_motion=1.2))["verdict"] == "NOT SUPPORTED"
+    assert g1_fr_adaptive_vs_fixed(_g_rows(afr_id=0.0, afr_motion=0.8))["verdict"] == "NOT SUPPORTED"
+    assert g1_fr_adaptive_vs_fixed(_g_rows(n=4))["verdict"] == "INCONCLUSIVE"
+    no_fr = [{k: v for k, v in r.items() if k != "fr_last"} for r in _g_rows()]
+    assert g1_fr_adaptive_vs_fixed(no_fr)["verdict"] == "INCONCLUSIVE"          # no FaceNet scores -> no verdict
+
+
+def test_g2_needs_a_clear_gain_over_the_dino_driven_controller():
+    from ltx_baseline.avatar_hypotheses import g2_fr_adaptive_vs_dino_adaptive
+    assert g2_fr_adaptive_vs_dino_adaptive(_g_rows(afr_vs_dino=0.10))["verdict"] == "SUPPORTED"
+    assert g2_fr_adaptive_vs_dino_adaptive(_g_rows(afr_vs_dino=0.02))["verdict"] == "NOT SUPPORTED"

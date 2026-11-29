@@ -299,6 +299,10 @@ def select_gated(cands: list[dict], motion_frac: float = 0.7):
 
 # ---- adaptive memory strength and the seam-jump measure (replication round 2) ---------------------------------------------------------
 ADAPT_D0, ADAPT_D1 = 0.10, 0.30        # fixed before the run: no memory below 0.10 drift, full strength from 0.30
+# The same controller driven by a face-recognition score (FaceNet) instead of DINOv2. FaceNet similarity falls much further than DINOv2 for the same
+# visible change (a different person scores about 0.2 to 0.4), so the thresholds are wider; chosen from the earlier re-score of existing clips
+# (rescore_facenet.json), before the run that tests them: no memory above FaceNet similarity 0.85, full strength from 0.55.
+FR_ADAPT_D0, FR_ADAPT_D1 = 0.15, 0.45
 
 
 def adaptive_strength(drift, d0=ADAPT_D0, d1=ADAPT_D1, min_strength=0.05):

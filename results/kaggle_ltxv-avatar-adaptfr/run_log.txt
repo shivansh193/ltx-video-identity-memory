@@ -1,0 +1,97 @@
+diagnostics on: stdout and tracebacks are copied to /kaggle/working/run_log.txt
+ltx_baseline written: 19 modules
+dependencies installed
+CUDA available : True
+GPU            : Tesla T4  (compute 7.5)
+VRAM           : 14.56 GiB total, 14.46 GiB free
+bf16 supported : True   (T4 is Turing: no native bf16 -> use fp16 / LTX-Video 2B there)
+Hugging Face: no HF_TOKEN -> anonymous access (fine, just slower)
+model=2b_distilled  steps=8 cfg=1.0  512x320@24fps  smoke=False quick=False
+probe segment: 49 frames | chain: 4 x 73 frames = 289 total
+parts: ['adaptfr'] | images: ['portrait', 'cat'] | seeds: [42, 123] | chain images: ['portrait', 'cat']
+loading T5 text encoder + tokenizer ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+loading checkpoint: https://huggingface.co/Lightricks/LTX-Video/blob/main/ltxv-2b-0.9.8-distilled.safetensors
+There are modules in LTXVideoTransformer3DModel that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+There are modules in AutoencoderKLLTXVideo that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+loaded in 190.3s | single_file:ltxv-2b-0.9.8-distilled.safetensors + text_encoder:Lightricks/LTX-Video
+transformer: 1.923 B params -> OK
+generator device: cuda | execution device: cuda:0
+anchors: {'astronaut': (512, 320), 'highway': (512, 320), 'penguin': (512, 320)} | cpipe: LTXConditionPipeline
+avatar anchors: {'cat': (512, 320), 'portrait': (512, 320)}
+clips skipped (not in RUN_PARTS)
+chains skipped (not in RUN_PARTS)
+facemem skipped (not in RUN_PARTS)
+gated skipped (not in RUN_PARTS)
+naive skipped (not in RUN_PARTS)
+idents skipped (not in RUN_PARTS)
+FaceNet face-recognition metric: on
+adapt skipped (not in RUN_PARTS)
+[FaceNet-driven adaptive chains] planned generations: 108  (~50 min at ~28s each; estimate, never timed)
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+  0%|          | 0.00/44.7M [00:00<?, ?B/s] 18%|█▊        | 8.25M/44.7M [00:00<00:00, 86.4MB/s] 57%|█████▋    | 25.4M/44.7M [00:00<00:00, 141MB/s] 100%|██████████| 44.7M/44.7M [00:00<00:00, 170MB/s]
+[adaptfr] portrait#g0 fixed: DINO 0.789 FR 0.609 motion 0.116 seam x6.16: 117s  rss=23.9GB  gpu_peak=14.5GB
+[adaptfr] portrait#g0 adaptive: DINO 0.727 FR 0.545 motion 0.096 seam x3.20 strengths [0.0, 0.581, 0.992, 0.211]: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] portrait#g0 adaptive_fr: DINO 0.797 FR 0.614 motion 0.137 seam x4.90 strengths [0.0, 1.0, 0.563, 1.0]: 102s  rss=25.8GB  gpu_peak=14.5GB
+[adaptfr] portrait#g100 fixed: DINO 0.669 FR 0.557 motion 0.119 seam x5.56: 103s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] portrait#g100 adaptive: DINO 0.805 FR 0.713 motion 0.113 seam x11.64 strengths [0.0, 1.0, 0.0, 1.0]: 102s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] portrait#g100 adaptive_fr: DINO 0.729 FR 0.612 motion 0.130 seam x8.92 strengths [0.0, 1.0, 0.265, 1.0]: 102s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] portrait#g200 fixed: DINO 0.846 FR 0.629 motion 0.076 seam x4.02: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] portrait#g200 adaptive: DINO 0.890 FR 0.668 motion 0.108 seam x4.52 strengths [0.0, 0.59, 0.635, 1.0]: 102s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] portrait#g200 adaptive_fr: DINO 0.874 FR 0.654 motion 0.104 seam x2.76 strengths [0.0, 0.801, 0.523, 1.0]: 99s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g0 fixed: DINO 0.904 FR 0.623 motion 0.034 seam x6.65: 99s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g0 adaptive: DINO 0.858 FR 0.536 motion 0.066 seam x3.48 strengths [0.0, 0.0, 0.0, 0.215]: 98s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g0 adaptive_fr: DINO 0.867 FR 0.602 motion 0.037 seam x5.45 strengths [0.0, 0.785, 0.759, 0.415]: 100s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g100 fixed: DINO 0.919 FR 0.690 motion 0.046 seam x4.70: 103s  rss=26.1GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g100 adaptive: DINO 0.808 FR 0.441 motion 0.058 seam x4.28 strengths [0.0, 0.0, 0.0, 0.0]: 101s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g100 adaptive_fr: DINO 0.939 FR 0.792 motion 0.060 seam x10.19 strengths [0.0, 0.263, 0.229, 1.0]: 102s  rss=25.8GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g200 fixed: DINO 0.936 FR 0.830 motion 0.046 seam x5.02: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g200 adaptive: DINO 0.877 FR 0.494 motion 0.054 seam x3.49 strengths [0.0, 0.0, 0.0, 0.361]: 101s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] cockrell#g200 adaptive_fr: DINO 0.933 FR 0.789 motion 0.052 seam x3.72 strengths [0.0, 0.292, 1.0, 1.0]: 102s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] jemison#g0 fixed: DINO 0.862 FR 0.823 motion 0.101 seam x4.93: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] jemison#g0 adaptive: DINO 0.829 FR 0.608 motion 0.119 seam x3.72 strengths [0.0, 1.0, 1.0, 0.46]: 102s  rss=25.9GB  gpu_peak=14.5GB
+[adaptfr] jemison#g0 adaptive_fr: DINO 0.875 FR 0.731 motion 0.115 seam x3.96 strengths [0.0, 1.0, 0.477, 1.0]: 102s  rss=25.8GB  gpu_peak=14.5GB
+[adaptfr] jemison#g100 fixed: DINO 0.808 FR 0.748 motion 0.102 seam x3.47: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] jemison#g100 adaptive: DINO 0.748 FR 0.584 motion 0.102 seam x4.55 strengths [0.0, 0.404, 0.33, 0.53]: 102s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] jemison#g100 adaptive_fr: DINO 0.833 FR 0.688 motion 0.099 seam x3.98 strengths [0.0, 0.814, 0.274, 0.954]: 102s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] jemison#g200 fixed: DINO 0.831 FR 0.704 motion 0.104 seam x2.74: 103s  rss=26.0GB  gpu_peak=14.5GB
+[adaptfr] jemison#g200 adaptive: DINO 0.764 FR 0.552 motion 0.113 seam x1.87 strengths [0.0, 0.0, 0.229, 0.725]: 101s  rss=25.8GB  gpu_peak=14.5GB
+[adaptfr] jemison#g200 adaptive_fr: DINO 0.795 FR 0.532 motion 0.116 seam x2.80 strengths [0.0, 0.066, 0.557, 1.0]: 102s  rss=25.9GB  gpu_peak=14.5GB
+                      fr_last  face_last  face_motion  jump_ratio
+img      variant                                                 
+portrait fixed          0.598      0.768        0.104       5.246
+         adaptive       0.642      0.807        0.106       6.456
+         adaptive_fr    0.627      0.800        0.124       5.531
+cockrell fixed          0.714      0.920        0.042       5.456
+         adaptive       0.490      0.848        0.060       3.754
+         adaptive_fr    0.728      0.913        0.050       6.451
+jemison  fixed          0.758      0.834        0.102       3.713
+         adaptive       0.581      0.780        0.111       3.378
+         adaptive_fr    0.650      0.834        0.110       3.579
+long skipped (not in RUN_PARTS)
+=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===
+A1  INCONCLUSIVE   Pinning the background during denoising beats pasting it back afterwards
+      only 0 unit(s) < 3
+A2  INCONCLUSIVE   Only the required pixels change, and the motion inside them survives
+      only 0 unit(s) < 3
+A3  INCONCLUSIVE   Avatar chaining beats naive chaining on identity at matched motion, with a held background
+      only 0 chain unit(s) < 2
+G1  SUPPORTED      Memory strength driven by a face-recognition score keeps the identity of always-on memory without costing motion
+      5/9 chains pass, FaceNet identity -0.022 vs fixed, face motion x1.16 vs fixed
+G2  SUPPORTED      Driving adaptive memory with a face-recognition score beats driving it with DINOv2
+      6/9 chains pass, FaceNet identity +0.097 vs adaptive
+
+Caution: clip units = 0, chain units = 0, face-memory units = 0 (chains 0), gated chain units = 0 (ONE identity, seeds are not people), new identities = 0 -- a pilot. Look at the clips before believing any verdict.
+FaceNet-driven adaptive memory: strengths per segment (FaceNet drift -> strength):
+   portrait#g0 [(0.0, 0.0), (0.491, 1.0), (0.319, 0.563), (0.476, 1.0)]
+   portrait#g100 [(0.0, 0.0), (0.466, 1.0), (0.23, 0.265), (0.616, 1.0)]
+   portrait#g200 [(0.0, 0.0), (0.39, 0.801), (0.307, 0.523), (0.501, 1.0)]
+   cockrell#g0 [(0.0, 0.0), (0.385, 0.785), (0.378, 0.759), (0.274, 0.415)]
+   cockrell#g100 [(0.0, 0.0), (0.229, 0.263), (0.219, 0.229), (0.669, 1.0)]
+   cockrell#g200 [(0.0, 0.0), (0.238, 0.292), (0.527, 1.0), (0.545, 1.0)]
+   jemison#g0 [(0.0, 0.0), (0.671, 1.0), (0.293, 0.477), (0.546, 1.0)]
+   jemison#g100 [(0.0, 0.0), (0.394, 0.814), (0.232, 0.274), (0.436, 0.954)]
+   jemison#g200 [(0.0, 0.0), (0.17, 0.066), (0.317, 0.557), (0.502, 1.0)]
+
+wrote avatar_results.json and avatar_REPORT.md

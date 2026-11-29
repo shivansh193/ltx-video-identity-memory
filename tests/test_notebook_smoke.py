@@ -163,7 +163,7 @@ def test_avatar_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     chains = {(r["image"], r["variant"]): r for r in res["chains"]}
     assert {v for _, v in chains} == {"naive", "avatar_composite", "avatar_pin"}
     assert all(r["bg_drift_end"] < 1.0 for (i, v), r in chains.items() if v != "naive"), [(k, r["bg_drift_end"]) for k, r in chains.items()]
-    assert [h["id"] for h in res["verdicts"]] == ["A1", "A2", "A3", "B1", "B2", "C1", "D1", "D2", "E1", "E2", "F1", "F2"]
+    assert [h["id"] for h in res["verdicts"]] == ["A1", "A2", "A3", "B1", "B2", "C1", "D1", "D2", "E1", "E2", "F1", "F2", "G1", "G2"]
     # face box + memory: every variant ran, memory variants really carried extra tokens, the base did not, rows have the face metrics
     fc = res["face_clips"]
     assert {r["variant"] for r in fc} == {"base", "past1.0", "past0.5", "early1.0", "early0.5"}, {r["variant"] for r in fc}
@@ -192,5 +192,9 @@ def test_avatar_notebook_runs_end_to_end_in_smoke_mode(tmp_path):
     assert all(0.0 <= g["strength"] <= 1.0 for r in ac if r["variant"] == "adaptive" for g in r["strengths"])
     lc = res["long_chains"]
     assert {r["variant"] for r in lc} == {"naive", "fixed", "adaptive"} and all(r["kind"] == "long" for r in lc)
+    gf = res["adaptfr_chains"]
+    assert {r["variant"] for r in gf} == {"fixed", "adaptive", "adaptive_fr"} and all("fr_last" in r and r["strengths"] for r in gf)
+    assert all(g["strength"] == 1.0 for r in gf if r["variant"] == "fixed" for g in r["strengths"])
+    assert all(0.0 <= g["strength"] <= 1.0 for r in gf if r["variant"] == "adaptive_fr" for g in r["strengths"])
     assert all(r["num_frames"] > min(x["num_frames"] for x in ac) for r in lc)                     # longer than the 12 s chains
     assert "WARNING: the pin ran" not in p.stdout

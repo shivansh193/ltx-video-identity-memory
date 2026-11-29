@@ -15,6 +15,8 @@ if ad_rows or "adapt" in AV_RUN:
     report += [e1_adaptive_vs_fixed(ad_rows), e2_adaptive_vs_restart(ad_rows)]
 if lg_rows or "long" in AV_RUN:
     report += [f1_long_fixed(lg_rows), f2_long_adaptive(lg_rows)]
+if afr_rows or "adaptfr" in AV_RUN:
+    report += [g1_fr_adaptive_vs_fixed(afr_rows), g2_fr_adaptive_vs_dino_adaptive(afr_rows)]
 print("=== VERDICTS (rules fixed before the run; ltx_baseline/avatar_hypotheses.py) ===")
 for h in report:
     print(f"{h['id']}  {h['verdict']:<14} {h['claim']}\n      {h['evidence']}")
@@ -120,6 +122,10 @@ if lg_rows:
         axes[0, i].set_title(f"{nm}: face-crop DINO identity over {AV_LONG_SEGMENTS * AV_CHAIN_SEG_SECONDS:.0f} s", fontsize=8); axes[0, i].grid(alpha=.3)
         axes[0, i].legend(fontsize=7); axes[0, i].set_xlabel("time (s)")
     plt.tight_layout(); plt.savefig(OUT_DIR / "avatar_long_chains.png", dpi=110); plt.show()
+if afr_rows:
+    print("FaceNet-driven adaptive memory: strengths per segment (FaceNet drift -> strength):")
+    for r in (x for x in afr_rows if x["variant"] == "adaptive_fr"):
+        print("  ", r["image"], [(g["drift"], g["strength"]) for g in r["strengths"]])
 if ad_rows:
     print("adaptive memory strengths per segment (drift of the hand-off face -> strength):")
     for r in (x for x in ad_rows if x["variant"] == "adaptive"):
@@ -161,7 +167,7 @@ suffix = "_smoke" if SMOKE_TEST else ""
 results = {"meta": {"smoke": SMOKE_TEST, "quick": QUICK, "model": MODEL_CFG.get("label"), "steps": NUM_STEPS, "fps": FPS,
                     "resolution": f"{IMG_W}x{IMG_H}", "threshold": AV_THRESH, "units": n_units, "chain_units": n_chain,
                     "identity": "dino" if USE_DINO else "resnet", "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"},
-           "clips": _clean(av_rows), "chains": _clean(av_chain_rows), "face_clips": _clean(fm_rows), "face_chains": _clean(fm_chain_rows), "gated_chains": _clean(gt_rows), "naive_chains": _clean(nv_rows), "identity_chains": _clean(id_rows), "adapt_chains": _clean(ad_rows), "long_chains": _clean(lg_rows),
+           "clips": _clean(av_rows), "chains": _clean(av_chain_rows), "face_clips": _clean(fm_rows), "face_chains": _clean(fm_chain_rows), "gated_chains": _clean(gt_rows), "naive_chains": _clean(nv_rows), "identity_chains": _clean(id_rows), "adapt_chains": _clean(ad_rows), "long_chains": _clean(lg_rows), "adaptfr_chains": _clean(afr_rows),
            "verdicts": report}
 with open(f"avatar_results{suffix}.json", "w", encoding="utf-8") as fh:
     json.dump(results, fh, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))

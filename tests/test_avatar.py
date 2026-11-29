@@ -231,3 +231,10 @@ def test_seam_jump_ratio_sees_a_jump_cut_but_not_a_smooth_seam():
     for i in range(10, len(cut)):
         cut[i] = cut[i] + 30
     assert seam_jump_ratio(cut, [10]) > 10
+
+
+def test_fr_adaptive_thresholds_are_wider_than_the_dino_ones_and_ramp():
+    from ltx_baseline.avatar import FR_ADAPT_D0, FR_ADAPT_D1, adaptive_strength
+    assert FR_ADAPT_D0 > 0.10 and FR_ADAPT_D1 > 0.30
+    assert adaptive_strength(0.15, FR_ADAPT_D0, FR_ADAPT_D1) == 0.0 and adaptive_strength(0.45, FR_ADAPT_D0, FR_ADAPT_D1) == 1.0
+    assert abs(adaptive_strength(0.30, FR_ADAPT_D0, FR_ADAPT_D1) - 0.5) < 1e-9

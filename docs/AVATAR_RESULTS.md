@@ -94,3 +94,19 @@ One rater, 6 pairs, 2 questions each. She answered B to all 12 questions; B was 
 | F2 adaptive memory >= naive + 0.10 after 24 s | SUPPORTED | 2/3 identities (+0.04, +0.23, +0.29) |
 
 Reading: the new idea did not beat always-on memory. On Identity 2 the controller used the token in only 17% of segments because DINOv2 barely registers the change in his face, while FaceNet does (adaptive FR 0.49 vs 0.71 for always-on): the drift signal inherits the metric's blind spot. Restart has the highest identity on two of three people but its seam jump is ~18 (vs 3.4-6.5); seam is a motion metric, not human-checked. Memory keeps working at 24 s. Caveats: 3 identities, long chains are single clips, FaceNet columns post hoc, 2B model only, no usable human ratings. Next test: drive the adaptive strength from a face-recognition score (not run).
+
+## Run 7: adaptive memory driven by FaceNet (3 identities x 3 chains x 12 s) -- `results/kaggle_ltxv-avatar-adaptfr/`
+Same controller as E1 but the drift is 1 - FaceNet similarity of the hand-off face; thresholds 0.15 / 0.45 (no memory above similarity 0.85, full strength from 0.55), fixed before the run from the earlier re-score. Always-on and the DINOv2-driven controller were re-run beside it; their numbers reproduced Run 6 exactly (same seeds).
+
+| Identity | Method | FaceNet late | DINOv2 late | Motion | Token used |
+|---|---|---|---|---|---|
+| 1 | always-on / adaptive (DINOv2) / adaptive (FaceNet) | 0.60 / 0.64 / 0.63 | 0.77 / 0.81 / 0.80 | 0.104 / 0.106 / 0.124 | 100 / 67 / 75 % |
+| 2 | same | 0.71 / 0.49 / 0.73 | 0.92 / 0.85 / 0.91 | 0.042 / 0.060 / 0.050 | 100 / 17 / 75 % |
+| 3 | same | 0.76 / 0.58 / 0.65 | 0.83 / 0.78 / 0.83 | 0.102 / 0.111 / 0.110 | 100 / 67 / 75 % |
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| G1 FaceNet-driven adaptive memory within 0.03 of always-on on FaceNet identity, motion kept | SUPPORTED (narrow) | 5/9 chains; FaceNet -0.022, motion x1.16; fails: 3 Identity-3 chains, 1 Identity-2 chain |
+| G2 FaceNet-driven beats DINOv2-driven by 0.05 on FaceNet | SUPPORTED | 6/9 chains; +0.097 |
+
+Reading: the failure of E1 is repaired on Identity 2. Caveats: FaceNet is both signal and judge (DINOv2, which does not drive it, agrees); the saving is small (the token is used in 75% of segments, the first segment never; the controller switches it on in almost every later segment, mean strength ~0.5-0.6); part of the motion gain may come from omitting the redundant first-segment token, which was not separated; 9 chains from 3 people. Default recommendation stays always-on memory.
