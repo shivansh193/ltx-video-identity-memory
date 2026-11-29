@@ -1,0 +1,6 @@
+0: identity chain cockrell#g0: full method vs naive
+1: identity chain cockrell#g100: full method vs naive
+2: identity chain cockrell#g200: full method vs naive
+3: identity chain jemison#g0: full method vs naive
+4: identity chain jemison#g100: full method vs naive
+5: identity chain jemison#g200: full method vs naive
